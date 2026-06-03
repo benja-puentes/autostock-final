@@ -24,7 +24,7 @@ function GlobalStyles() {
       }
       input:focus, select:focus, textarea:focus {
         outline: none !important;
-        border-color: #F59E0B !important;
+        border-color: #DC2626 !important;
         box-shadow: 0 0 0 3px rgba(245,158,11,0.2) !important;
       }
       ::-webkit-scrollbar { width:5px; height:5px; }
@@ -42,7 +42,7 @@ const LOCAL_META = {
   "Mall Plaza Sur":          { icon: "🏬", color: "#3B82F6" },
   "Mall Plaza Los Dominicos":{ icon: "🛍️", color: "#10B981" },
   "DyP La Reina":            { icon: "⭐", color: "#8B5CF6" },
-  "Central":                 { icon: "🏢", color: "#F59E0B" },
+  "Central":                 { icon: "🏢", color: "#DC2626" },
 };
 const ALL_PERMS = [
   { id: "view_inventory",  label: "Ver inventario" },
@@ -55,6 +55,31 @@ const ALL_PERMS = [
   { id: "view_all_locals",      label: "Acceso a múltiples locales" },
   { id: "manage_preparations", label: "Gestionar preparaciones de vehículos" },
   { id: "manage_locations",    label: "Configurar ubicaciones por local" },
+  { id: "request_prep",         label: "Solicitar preparaciones de vehículos" },
+  { id: "manage_prep_config",   label: "Configurar sistema de preparaciones" },
+  { id: "view_reports",         label: "Ver resumen y reportes históricos" },
+  { id: "view_all_stock",       label: "Ver stock de todos los locales (solo lectura)" },
+  { id: "request_transfer",     label: "Solicitar traslado de vehículos" },
+  { id: "manage_transfers",     label: "Confirmar/rechazar traslados entrantes" },
+  { id: "request_reservation",  label: "Solicitar reserva de vehículos" },
+];
+
+const VEHICLE_STATUS = {
+  available:  { label:"Disponible",     color:"#22C55E", icon:"✅" },
+  sold:       { label:"Vendido",        color:"#8B5CF6", icon:"💰" },
+  reserved:   { label:"Reservado",      color:"#3B82F6", icon:"📌" },
+  in_prep:    { label:"En preparación", color:"#DC2626", icon:"🔧" },
+  in_transit: { label:"En tránsito",    color:"#06B6D4", icon:"🚛" },
+};
+
+const PENDING_BLOCKS = [
+  { id:"pending_tasks",     label:"Tareas personales",            icon:"📝", desc:"Notas y tareas libres del usuario" },
+  { id:"my_preps",          label:"Mis preparaciones asignadas",  icon:"🔧", desc:"Preparaciones asignadas a mí" },
+  { id:"prep_requests",     label:"Solicitudes de preparación",   icon:"📋", desc:"Solicitudes pendientes de aprobación" },
+  { id:"vehicles_no_loc",   label:"Vehículos sin ubicar",         icon:"📍", desc:"Autos sin ubicación asignada en mi local" },
+  { id:"upcoming_events",   label:"Eventos próximos",             icon:"📅", desc:"Eventos del calendario en los próximos 7 días" },
+  { id:"vehicles_no_plate", label:"Vehículos sin patente",        icon:"🚗", desc:"Autos sin patente en mi local" },
+  { id:"cupos_status",      label:"Estado de cupos",              icon:"🎯", desc:"Cupos de preparación disponibles hoy" },
 ];
 const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const DAYS_ES   = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
@@ -64,10 +89,10 @@ const fmtDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"
 
 /* ── Initial Data ───────────────────────────────────────────────────────────── */
 const INIT_ROLES = [
-  { id:"r0", name:"Administrador",  permissions:["all"] },
-  { id:"r1", name:"Vendedor",       permissions:["view_inventory","view_calendar"] },
-  { id:"r2", name:"Preparador",     permissions:["view_inventory","edit_inventory","import_excel","view_pending","manage_preparations"] },
-  { id:"r3", name:"Encargado",      permissions:["view_inventory","edit_inventory","import_excel","view_pending","view_calendar","edit_calendar","view_general","view_all_locals","manage_preparations","manage_locations"] },
+  { id:"r0", name:"Administrador",  permissions:["all"], pendingBlocks:["pending_tasks","prep_requests","vehicles_no_loc","upcoming_events","vehicles_no_plate"] },
+  { id:"r1", name:"Vendedor",       permissions:["view_inventory","view_calendar","view_pending","request_prep","view_all_stock","request_transfer","request_reservation"], pendingBlocks:["pending_tasks","upcoming_events"] },
+  { id:"r2", name:"Preparador",     permissions:["view_inventory","edit_inventory","import_excel","view_pending","manage_preparations"], pendingBlocks:["my_preps","upcoming_events","vehicles_no_loc"] },
+  { id:"r3", name:"Encargado",      permissions:["view_inventory","edit_inventory","import_excel","view_pending","view_calendar","edit_calendar","view_general","view_all_locals","manage_preparations","manage_locations","manage_prep_config","manage_transfers","request_transfer","request_reservation","view_all_stock","view_reports"], pendingBlocks:["pending_tasks","prep_requests","vehicles_no_loc","upcoming_events","vehicles_no_plate","cupos_status"] },
 ];
 const INIT_USERS = [
   { id:"u0", username:"admin",    password:"admin123", name:"Admin Sistema",  roleId:"r0", localId:null },
@@ -106,7 +131,7 @@ const T = (dark) => ({
   border:       dark ? "#2A2A35" : "#DDD9CF",
   text:         dark ? "#EDECE8" : "#18181C",
   muted:        dark ? "#7A7A8C" : "#807C74",
-  accent:       "#F59E0B",
+  accent:       "#DC2626",
   accentText:   "#1A1A20",
   danger:       dark ? "#F87171" : "#DC2626",
   success:      dark ? "#4ADE80" : "#16A34A",
@@ -114,7 +139,7 @@ const T = (dark) => ({
   sidebar:      dark ? "#0D0D11" : "#18181C",
   sidebarText:  "#EDECE8",
   sidebarMuted: "#6B6B7A",
-  sidebarActive:"#F59E0B",
+  sidebarActive:"#DC2626",
   sidebarActiveBg:"rgba(245,158,11,0.14)",
 });
 
@@ -171,7 +196,7 @@ function ConditionToggle({ value, onChange, t, counts }) {
           position:"absolute", top:3,
           left: isNew ? 3 : "calc(50% + 1px)",
           width:"calc(50% - 4px)", height:"calc(100% - 6px)",
-          background:"#F59E0B", borderRadius:24,
+          background:"#DC2626", borderRadius:24,
           transition:"left 0.22s cubic-bezier(0.4,0,0.2,1)",
           pointerEvents:"none",
         }} />
@@ -209,6 +234,21 @@ export default function App() {
   const [preps,      setPreps]      = useState([]);
   const [locations,  setLocations]  = useState(INIT_LOCATIONS);
   const [history,    setHistory]    = useState([]);
+  const [prepConfig,   setPrepConfig]   = useState({ mode:"solicitud", cuposDiarios:3, cuposSemanales:15 });
+  const [prepRequests, setPrepRequests]  = useState([]);
+  const [transfers,    setTransfers]    = useState([]);
+  const [reservations, setReservations] = useState([]);
+  const [notifications,setNotifications]= useState([]);
+  const [stockMinimums,setStockMinimums]= useState({});
+  const [accessLog,    setAccessLog]    = useState([]);
+  const addAccessLog = (userId, userName, localId, action) =>
+    setAccessLog(prev => [...prev, { id:genId(), userId, userName, localId, action,
+      timestamp: new Date().toLocaleString("es-CL"),
+      date: new Date().toLocaleDateString("es-CL") }]);
+
+  const addNotification = (userId, type, message, vehicleId=null) =>
+    setNotifications(prev => [...prev, { id:genId(), userId, type, message, vehicleId,
+      read:false, createdAt:new Date().toLocaleString("es-CL") }]);
   const addHistory = (vehicleId, action, details, userId, userName) =>
     setHistory(prev => [...prev, { id:genId(), vehicleId, action, details, userId, userName,
       timestamp: new Date().toLocaleString("es-CL") }]);
@@ -217,8 +257,62 @@ export default function App() {
   const [view,       setView]       = useState("inventory");
   const [showGeneral,setShowGeneral] = useState(false);
 
+  // Auto-reminders: check on load and every 10 min
+  useEffect(() => {
+    const check = () => {
+      if (!currentUser) return;
+      const today = new Date(); today.setHours(0,0,0,0);
+      // Overdue preps
+      preps.filter(p => p.status==="pending" && p.dueDate && new Date(p.dueDate) < today)
+        .forEach(p => {
+          const v = vehicles.find(x=>x.id===p.vehicleId);
+          const assignee = users.find(u=>u.id===p.assignedToId);
+          if (assignee) {
+            const alreadyNotified = notifications.some(n =>
+              n.type==="prep_overdue" && n.vehicleId===p.vehicleId && n.read===false);
+            if (!alreadyNotified) {
+              setNotifications(prev => [...prev, {
+                id:genId(), userId:assignee.id, type:"prep_overdue",
+                message:`⚠️ Preparación vencida: ${v?v.brand+" "+v.model:"vehículo"} — lleva ${Math.abs(Math.floor((new Date(p.dueDate)-today)/86400000))} días vencida`,
+                vehicleId:p.vehicleId, read:false,
+                createdAt: new Date().toLocaleString("es-CL")
+              }]);
+            }
+          }
+        });
+      // Idle vehicles (no history in last 30 days)
+      const thirtyAgo = new Date(); thirtyAgo.setDate(thirtyAgo.getDate()-30);
+      vehicles.filter(v => v.status==="available").forEach(v => {
+        const lastMove = history.filter(h=>h.vehicleId===v.id)
+          .sort((a,b)=>b.id.localeCompare(a.id))[0];
+        if (!lastMove) return; // no history = newly added
+        const lastDate = new Date(lastMove.timestamp.split(",")[0].split("/").reverse().join("-"));
+        if (lastDate < thirtyAgo) {
+          const alreadyNotified = notifications.some(n =>
+            n.type==="vehicle_idle" && n.vehicleId===v.id && !n.read);
+          if (!alreadyNotified) {
+            // Notify encargados of that local
+            users.filter(u => {
+              const r = roles.find(x=>x.id===u.roleId);
+              return u.localId===v.localId && r?.permissions?.includes("manage_preparations");
+            }).forEach(u => {
+              setNotifications(prev => [...prev, {
+                id:genId(), userId:u.id, type:"vehicle_idle",
+                message:`🕐 ${v.brand} ${v.model} (${v.internalNum||v.vin}) sin movimientos en más de 30 días`,
+                vehicleId:v.id, read:false,
+                createdAt: new Date().toLocaleString("es-CL")
+              }]);
+            });
+          }
+        }
+      });
+    };
+    if (currentUser) { check(); const t2=setInterval(check,600000); return ()=>clearInterval(t2); }
+  }, [currentUser]);
+
   if (!currentUser)
     return (<><GlobalStyles /><LoginScreen dark={dark} setDark={setDark} users={users}
+      addAccessLog={addAccessLog}
       onLogin={(u) => {
         setCurrentUser(u);
         if (!hasPerm(u, roles, "view_all_locals") && u.localId) setLocal(u.localId);
@@ -241,7 +335,7 @@ export default function App() {
       dark={dark} setDark={setDark}
       currentUser={currentUser} roles={roles} setRoles={setRoles}
       local={local} setLocal={setLocal}
-      onLogout={() => { setCurrentUser(null); setLocal(null); setShowGeneral(false); }}
+      onLogout={() => { addAccessLog(currentUser.id,currentUser.name,local||"","logout"); setCurrentUser(null); setLocal(null); setShowGeneral(false); }}
       setShowGeneral={setShowGeneral}
       view={view} setView={setView}
       vehicles={vehicles} setVehicles={setVehicles}
@@ -250,6 +344,13 @@ export default function App() {
       preps={preps} setPreps={setPreps}
       locations={locations} setLocations={setLocations}
       history={history} addHistory={addHistory}
+      prepConfig={prepConfig} setPrepConfig={setPrepConfig}
+      prepRequests={prepRequests} setPrepRequests={setPrepRequests}
+      transfers={transfers} setTransfers={setTransfers}
+      reservations={reservations} setReservations={setReservations}
+      notifications={notifications} setNotifications={setNotifications} addNotification={addNotification}
+      stockMinimums={stockMinimums} setStockMinimums={setStockMinimums}
+      accessLog={accessLog} addAccessLog={addAccessLog}
       users={users} setUsers={setUsers}
     /></>
   );
@@ -259,7 +360,7 @@ export default function App() {
 /* ══════════════════════════════════════════════════════════════════════════════
    GENERAL VIEW — Vista de todos los locales
 ══════════════════════════════════════════════════════════════════════════════ */
-function GeneralView({ t, dark, setDark, vehicles, events, pending, currentUser, roles,
+function GeneralView({ t, dark, setDark, vehicles, events, pending, currentUser, roles, transfers, reservations, history, stockMinimums, setStockMinimums,
   onSelectLocal, onBack, standalone }) {
 
   const can = (p) => hasPerm(currentUser, roles, p);
@@ -322,10 +423,63 @@ function GeneralView({ t, dark, setDark, vehicles, events, pending, currentUser,
       {/* ── Global KPI bar */}
       <div style={{ display:"flex", gap:14, marginBottom:24, flexWrap:"wrap" }}>
         <StatCard icon="🚘" value={totalVehicles} label="Vehículos en total" color={t.info} />
-        <StatCard icon="⚠️" value={noPlate.length} label="Sin patente" color="#F59E0B" warn />
+        <StatCard icon="⚠️" value={noPlate.length} label="Sin patente" color="#DC2626" warn />
         <StatCard icon="📅" value={todayEvts.length} label="Eventos hoy" color={t.info} />
         <StatCard icon="🔴" value={dupVins.length} label="VINs duplicados" color={t.danger} warn />
       </div>
+
+      {/* ── Activity log (recent 10 history entries) */}
+      {(history||[]).length > 0 && (
+        <div style={{ background:t.card, border:`1px solid ${t.border}`, borderRadius:14,
+          padding:"16px 20px", marginBottom:24 }}>
+          <h3 style={{ margin:"0 0 12px", color:t.text, fontSize:15, fontWeight:700 }}>
+            📋 Actividad Reciente
+          </h3>
+          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+            {[...history].reverse().slice(0,10).map(h => {
+              const v = vehicles.find(x=>x.id===h.vehicleId);
+              const meta = ACTION_META[h.action]||{icon:"📌",color:t.muted};
+              return (
+                <div key={h.id} style={{ display:"flex", gap:10, alignItems:"flex-start",
+                  padding:"8px 12px", background:t.card2, borderRadius:8 }}>
+                  <span style={{ fontSize:16, flexShrink:0 }}>{meta.icon}</span>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:13, color:t.text }}>
+                      {h.details}
+                      {v && <span style={{ color:t.muted, marginLeft:6, fontSize:12 }}>
+                        — {v.brand} {v.model}
+                      </span>}
+                    </div>
+                    <div style={{ fontSize:11, color:t.muted }}>
+                      {h.userName} · {h.timestamp}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── Pending transfers summary ── */}
+      {(transfers||[]).filter(t2=>t2.status==="pending").length > 0 && (
+        <div style={{ background:"#3B82F615", border:"1px solid #3B82F644",
+          borderRadius:14, padding:"14px 18px", marginBottom:24 }}>
+          <h3 style={{ margin:"0 0 10px", color:"#3B82F6", fontSize:14, fontWeight:700 }}>
+            🚛 Traslados en tránsito ({(transfers||[]).filter(t2=>t2.status==="pending").length})
+          </h3>
+          {(transfers||[]).filter(t2=>t2.status==="pending").map(tr => {
+            const v=vehicles.find(x=>x.id===tr.vehicleId);
+            return (
+              <div key={tr.id} style={{ fontSize:13, color:t.text, marginBottom:4 }}>
+                <strong>{v?`${v.brand} ${v.model}`:"Vehículo"}</strong>
+                {" "}{tr.fromLocal} → {tr.toLocal}
+                {" · "}Responsable: {tr.assignedTo} · {tr.estimatedDate}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* ── Alerts (only real issues: duplicate VINs) */}
       {dupVins.length > 0 && (
@@ -389,7 +543,7 @@ function GeneralView({ t, dark, setDark, vehicles, events, pending, currentUser,
               <div style={{ display:"flex", gap:8, marginBottom:14 }}>
                 <div style={{ flex:1, background:t.card2, borderRadius:8, padding:"8px 10px", textAlign:"center" }}>
                   <div style={{ fontSize:18, fontWeight:800,
-                    color: s.noPlate>0 ? "#F59E0B" : t.success }}>{s.noPlate}</div>
+                    color: s.noPlate>0 ? "#DC2626" : t.success }}>{s.noPlate}</div>
                   <div style={{ fontSize:10, color:t.muted }}>Sin patente</div>
                 </div>
                 <div style={{ flex:1, background:t.card2, borderRadius:8, padding:"8px 10px", textAlign:"center" }}>
@@ -414,7 +568,7 @@ function GeneralView({ t, dark, setDark, vehicles, events, pending, currentUser,
                       <span style={{ display:"flex", gap:6, alignItems:"center" }}>
                         {v.plate
                           ? <span style={{ color:t.info, fontFamily:"monospace", fontSize:11 }}>{v.plate}</span>
-                          : <span style={{ color:"#F59E0B", fontSize:10 }}>Sin patente</span>}
+                          : <span style={{ color:"#DC2626", fontSize:10 }}>Sin patente</span>}
                       </span>
                     </div>
                   ))}
@@ -440,7 +594,7 @@ function GeneralView({ t, dark, setDark, vehicles, events, pending, currentUser,
       <div style={{ minHeight:"100vh", background:t.bg, fontFamily:"system-ui,sans-serif" }}>
         <div style={{ background:t.card, borderBottom:`1px solid ${t.border}`,
           padding:"14px 24px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <span style={{ fontSize:17, fontWeight:900, color:"#F59E0B", letterSpacing:0.5 }}>🚗 AutoStock Pro</span>
+          <span style={{ fontSize:17, fontWeight:900, color:"#DC2626", letterSpacing:0.5 }}>🚗 AutoStock Pro</span>
           <span style={{ fontSize:13, color:t.muted }}>{currentUser.name} · {roles.find(r=>r.id===currentUser.roleId)?.name}</span>
         </div>
         <div style={{ maxWidth:960, margin:"0 auto", padding:"32px 24px" }}>
@@ -456,57 +610,136 @@ function GeneralView({ t, dark, setDark, vehicles, events, pending, currentUser,
 /* ══════════════════════════════════════════════════════════════════════════════
    LOGIN SCREEN
 ══════════════════════════════════════════════════════════════════════════════ */
-function LoginScreen({ dark, setDark, users, onLogin }) {
+function LoginScreen({ dark, setDark, users, onLogin, addAccessLog }) {
   const t = T(dark);
-  const [username,setUsername] = useState("");
-  const [password,setPassword] = useState("");
-  const [error,   setError]    = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error,    setError]    = useState("");
+  const [loading,  setLoading]  = useState(false);
+  const pwRef = useRef();
 
-  const submit = () => {
-    const u = users.find(u => u.username===username && u.password===password);
-    if (u) { setError(""); onLogin(u); }
-    else setError("Usuario o contraseña incorrectos");
+  const handleLogin = () => {
+    if (loading) return;
+    const u = users.find(x => x.username===username && x.password===password);
+    if (u) {
+      setLoading(true);
+      if (addAccessLog) addAccessLog(u.id, u.name, u.localId||"General", "login");
+      setTimeout(() => onLogin(u), 500);
+    } else {
+      setError("Usuario o contraseña incorrectos");
+      setTimeout(() => setError(""), 3000);
+    }
   };
 
   return (
-    <div style={{ minHeight:"100vh", background:t.bg, display:"flex", alignItems:"center",
-      justifyContent:"center", fontFamily:"system-ui,sans-serif" }}>
+    <div style={{ minHeight:"100vh", background:dark?"#0D0D12":"#F0F2F5",
+      display:"flex", alignItems:"center", justifyContent:"center",
+      fontFamily:"system-ui,sans-serif", padding:16 }}>
+
       <button onClick={() => setDark(!dark)} style={{
-        ...btn(t), position:"fixed", top:16, right:16,
+        ...btn(t), position:"fixed", top:16, right:16, fontSize:12,
         background:t.card, border:`1px solid ${t.border}`,
-      }}>{dark ? "☀️ Claro" : "🌙 Oscuro"}</button>
+      }}>{dark ? "☀️" : "🌙"}</button>
 
-      <div style={{ background:t.card, border:`1px solid ${t.border}`, borderRadius:18,
-        padding:"40px 36px", width:"100%", maxWidth:380, boxShadow:"0 8px 40px rgba(0,0,0,0.25)" }}>
-        <div style={{ textAlign:"center", marginBottom:32 }}>
-          <div style={{ fontSize:44, marginBottom:10 }}>🚗</div>
-          <h1 style={{ margin:0, fontSize:24, fontWeight:800, color:t.text, letterSpacing:-0.5 }}>AutoStock Pro</h1>
-          <p style={{ margin:"6px 0 0", fontSize:13, color:t.muted }}>Sistema de Gestión de Inventario Vehicular</p>
+      <div style={{ background:t.card, border:`1px solid ${t.border}`, borderRadius:20,
+        padding:"40px 36px", width:"100%", maxWidth:360,
+        boxShadow:dark?"0 24px 64px rgba(0,0,0,0.5)":"0 8px 48px rgba(0,0,0,0.10)" }}>
+
+        {/* Logo area */}
+        <div style={{ display:"flex", flexDirection:"column", alignItems:"center",
+          marginBottom:28, gap:12 }}>
+          <div style={{ width:72, height:72, borderRadius:16,
+            background:dark?"#1a1a2a":"#EEF2FF",
+            border:`1.5px solid ${dark?"#2a2a4a":"#C7D2FE"}`,
+            display:"flex", flexDirection:"column", alignItems:"center",
+            justifyContent:"center", gap:2 }}>
+            {/* ↓ Replace this div with <img src="logo-derco.png" /> when you have the file */}
+            <span style={{ fontSize:15, fontWeight:800, letterSpacing:1,
+              color:dark?"#818CF8":"#4338CA" }}>DERCO</span>
+            <span style={{ fontSize:9, color:dark?"#6366F1":"#6366F1",
+              letterSpacing:0.5, fontWeight:600 }}>NUEVOS S.A.</span>
+          </div>
+          <div style={{ textAlign:"center" }}>
+            <h1 style={{ margin:0, fontSize:20, fontWeight:700, color:t.text,
+              letterSpacing:-0.3 }}>AutoStock Pro</h1>
+            <p style={{ margin:"3px 0 0", fontSize:12, color:t.muted }}>
+              Sistema de Gestión de Inventario Vehicular
+            </p>
+          </div>
         </div>
 
-        <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>USUARIO</label>
-        <input style={{ ...inp(t), marginBottom:12 }} value={username}
-          onChange={e => setUsername(e.target.value)} placeholder="jperez" />
+        {/* Divider */}
+        <div style={{ height:1, background:t.border, marginBottom:24 }}/>
 
-        <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>CONTRASEÑA</label>
-        <input style={{ ...inp(t), marginBottom:4 }} type="password" value={password}
-          onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key==="Enter" && submit()} placeholder="••••••••" />
+        {/* Form */}
+        <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+          <div>
+            <label style={{ display:"block", fontSize:10, fontWeight:700,
+              color:t.muted, marginBottom:5, letterSpacing:0.8 }}>USUARIO</label>
+            <input style={{ ...inp(t), fontSize:14, padding:"10px 14px" }}
+              value={username} onChange={e=>setUsername(e.target.value)}
+              onKeyDown={e=>e.key==="Enter"&&pwRef.current?.focus()}
+              placeholder="tu.usuario" autoComplete="username" autoFocus />
+          </div>
+          <div>
+            <label style={{ display:"block", fontSize:10, fontWeight:700,
+              color:t.muted, marginBottom:5, letterSpacing:0.8 }}>CONTRASEÑA</label>
+            <input ref={pwRef} type="password"
+              style={{ ...inp(t), fontSize:14, padding:"10px 14px" }}
+              value={password} onChange={e=>setPassword(e.target.value)}
+              onKeyDown={e=>e.key==="Enter"&&handleLogin()}
+              placeholder="••••••••" autoComplete="current-password" />
+          </div>
 
-        {error && <p style={{ color:t.danger, fontSize:13, margin:"6px 0 12px" }}>⚠️ {error}</p>}
-        {!error && <div style={{ height:24 }} />}
+          {error ? (
+            <div style={{ background:t.danger+"15", border:`1px solid ${t.danger}44`,
+              borderRadius:8, padding:"9px 12px", fontSize:12, color:t.danger }}>
+              ⚠️ {error}
+            </div>
+          ) : <div style={{ height:0 }}/>}
 
-        <button onClick={submit} style={{ ...btn(t,"primary"), width:"100%", justifyContent:"center",
-          padding:"11px 0", fontSize:15, borderRadius:10 }}>Ingresar</button>
-
-        <div style={{ marginTop:20, padding:"12px 14px", background:t.card2, borderRadius:10,
-          border:`1px solid ${t.border}`, fontSize:12, color:t.muted }}>
-          <strong style={{ color:t.text }}>Credenciales de prueba:</strong><br/>
-          Admin: <code>admin</code> / <code>admin123</code> &nbsp;·&nbsp; Vendedor: <code>jperez</code> / <code>1234</code>
+          <button onClick={handleLogin} disabled={loading||!username||!password}
+            style={{ ...btn(t,"primary"), width:"100%", justifyContent:"center",
+              padding:"11px 0", fontSize:14, borderRadius:10, marginTop:4,
+              opacity:loading||!username||!password?0.5:1,
+              transition:"opacity 0.2s" }}>
+            {loading ? "Ingresando..." : "Ingresar →"}
+          </button>
         </div>
+
+        {/* Credentials hint */}
+        <details style={{ marginTop:18 }}>
+          <summary style={{ fontSize:11, color:t.muted, cursor:"pointer",
+            listStyle:"none", display:"flex", alignItems:"center", gap:4 }}>
+            <span>▸</span> Cuentas de prueba
+          </summary>
+          <div style={{ marginTop:10, background:t.card2, borderRadius:10,
+            border:`1px solid ${t.border}`, overflow:"hidden" }}>
+            {[["admin","admin123","Administrador","#6366F1"],
+              ["jperez","1234","Vendedor","#22C55E"],
+              ["cjara","1234","Encargado","#DC2626"]].map(([u,p,r,c])=>(
+              <div key={u} onClick={()=>{setUsername(u);setPassword(p);}}
+                style={{ padding:"8px 12px", display:"flex",
+                  justifyContent:"space-between", alignItems:"center",
+                  cursor:"pointer", borderBottom:`1px solid ${t.border}`,
+                  transition:"background 0.12s" }}
+                onMouseOver={e=>e.currentTarget.style.background=t.card}
+                onMouseOut={e=>e.currentTarget.style.background=""}>
+                <span style={{ fontSize:12, color:t.text }}>
+                  <code style={{ color:"#F59E0B" }}>{u}</code>
+                  <span style={{ color:t.muted }}> / {p}</span>
+                </span>
+                <span style={{ fontSize:10, fontWeight:700, padding:"2px 8px",
+                  borderRadius:20, background:c+"18", color:c }}>{r}</span>
+              </div>
+            ))}
+          </div>
+        </details>
       </div>
     </div>
   );
 }
+
 
 /* ══════════════════════════════════════════════════════════════════════════════
    LOCAL SELECTOR
@@ -564,7 +797,7 @@ function LocalSelector({ dark, setDark, currentUser, roles, onSelect, onLogout, 
               display:"inline-flex", flexDirection:"column", alignItems:"center", gap:8,
               transition:"all 0.18s",
             }}
-              onMouseOver={e => { e.currentTarget.style.borderColor="#F59E0B"; e.currentTarget.style.background=t.card; }}
+              onMouseOver={e => { e.currentTarget.style.borderColor="#DC2626"; e.currentTarget.style.background=t.card; }}
               onMouseOut={e => { e.currentTarget.style.borderColor=t.border; e.currentTarget.style.background="transparent"; }}>
               <span style={{ fontSize:28 }}>🌐</span>
               <span style={{ fontWeight:700, fontSize:15, color:t.text }}>Vista General</span>
@@ -583,21 +816,52 @@ function LocalSelector({ dark, setDark, currentUser, roles, onSelect, onLogout, 
 function MainLayout({ dark, setDark, currentUser, roles, setRoles, local, setLocal, onLogout,
   view, setView, vehicles, setVehicles, events, setEvents, pending, setPending,
   preps, setPreps, users, setUsers, setShowGeneral,
-  locations, setLocations, history, addHistory }) {
+  locations, setLocations, history, addHistory,
+  prepConfig, setPrepConfig, prepRequests, setPrepRequests,
+  transfers, setTransfers, reservations, setReservations,
+  notifications, setNotifications, addNotification,
+  stockMinimums, setStockMinimums,
+  accessLog, addAccessLog }) {
 
   const t = T(dark);
   const can = (p) => hasPerm(currentUser, roles, p);
   const adm = isAdmin(currentUser, roles);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOpen,    setChatOpen]    = useState(false);
+  const [isMobile,    setIsMobile]    = useState(window.innerWidth < 768);
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const [globalSearch,setGlobalSearch] = useState("");
+  const [showGSearch, setShowGSearch]  = useState(false);
   const myPendingCount = pending.filter(p => p.userId === currentUser.id).length;
+  const gResults = globalSearch.trim().length > 1 ? [
+    ...(vehicles||[]).filter(v => {
+      const q = globalSearch.toLowerCase();
+      return [v.brand,v.model,v.internalNum,v.vin,v.plate,v.color]
+        .some(f => f && String(f).toLowerCase().includes(q));
+    }).slice(0,6).map(v => ({ type:"vehicle", label:`${v.brand} ${v.model}`, sub:`${v.internalNum||v.vin} · ${v.localId}`, icon:"🚘", localId:v.localId, v })),
+    ...(users||[]).filter(u => u.name.toLowerCase().includes(globalSearch.toLowerCase())||
+      u.username.toLowerCase().includes(globalSearch.toLowerCase())
+    ).slice(0,3).map(u => ({ type:"user", label:u.name, sub:u.username, icon:"👤" })),
+  ] : [];
+
+  const myTransferAlerts = transfers.filter(t2 =>
+    t2.status==="pending" && t2.toLocal===local).length +
+    reservations.filter(r => r.status==="pending" && r.fromLocal===local).length +
+    (notifications||[]).filter(n => n.userId===currentUser.id && !n.read).length;
 
   const navItems = [
-    can("view_inventory")  && { id:"inventory", icon:"🚘", label:"Inventario" },
-    can("view_pending")    && { id:"pending",   icon:"⏳", label:"Mis Pendientes", badge: myPendingCount || null },
+    can("view_inventory")  && { id:"inventory",   icon:"🚘", label:"Inventario" },
+    can("view_all_stock") && !can("view_all_locals") && { id:"stock_global", icon:"🌐", label:"Stock Global" },
+    can("view_pending")    && { id:"pending",     icon:"⏳", label:"Mis Pendientes",
+      badge: (myPendingCount + myTransferAlerts) || null },
     { id:"calendar",  icon:"📅", label:"Calendario" },
     can("manage_preparations") && { id:"preparations", icon:"🔧", label:"Preparaciones",
       badge: preps.filter(p=>p.localId===local && p.status!=="completed").length || null },
     can("view_general")    && { id:"general",    icon:"🌐", label:"Vista General" },
+    can("view_reports")    && { id:"reports",    icon:"📊", label:"Resumen" },
     adm                    && { id:"admin",      icon:"⚙️", label:"Administración" },
   ].filter(Boolean);
 
@@ -607,15 +871,17 @@ function MainLayout({ dark, setDark, currentUser, roles, setRoles, local, setLoc
     <div style={{ display:"flex", height:"100vh", background:t.bg, fontFamily:"system-ui,sans-serif", overflow:"hidden" }}>
 
       {/* ── Sidebar ── */}
-      <div style={{ width:224, background:t.sidebar, display:"flex", flexDirection:"column",
+      <div className="sidebar" style={{ width:isMobile?0:224, background:t.sidebar, display:isMobile?"none":"flex", flexDirection:"column",
         flexShrink:0, borderRight:`1px solid rgba(255,255,255,0.06)` }}>
-        <div style={{ padding:"20px 16px 14px", borderBottom:"1px solid rgba(255,255,255,0.07)" }}>
-          <div style={{ fontSize:19, fontWeight:900, color:"#F59E0B", letterSpacing:1 }}>AutoStock</div>
+        <div style={{ padding:"20px 16px 14px", borderBottom:"1px solid rgba(255,255,255,0.07)",
+          cursor:"pointer" }} onClick={() => setView(navItems[0]?.id||"inventory")}
+          title="Volver al inicio">
+          <div style={{ fontSize:19, fontWeight:900, color:"#DC2626", letterSpacing:1 }}>AutoStock</div>
           <div style={{ fontSize:11, color:t.sidebarMuted, marginTop:3 }}>{local}</div>
         </div>
         <nav style={{ flex:1, padding:"10px 8px", overflowY:"auto" }}>
           {navItems.map(item => (
-            <button key={item.id} onClick={() => setView(item.id)} style={{
+            <button key={item.id} onClick={() => { setView(item.id); addAccessLog(currentUser.id,currentUser.name,local,`view:${item.id}`); }} style={{
               display:"flex", alignItems:"center", gap:10, width:"100%",
               padding:"10px 12px", borderRadius:8, border:"none", cursor:"pointer",
               background: activeView===item.id ? t.sidebarActiveBg : "transparent",
@@ -624,7 +890,7 @@ function MainLayout({ dark, setDark, currentUser, roles, setRoles, local, setLoc
             }}>
               <span>{item.icon}</span>
               <span style={{ flex:1, textAlign:"left" }}>{item.label}</span>
-              {item.badge ? <span style={{ background:"#F59E0B", color:"#1A1A20", borderRadius:10,
+              {item.badge ? <span style={{ background:"#DC2626", color:"#1A1A20", borderRadius:10,
                 padding:"1px 7px", fontSize:11, fontWeight:800 }}>{item.badge}</span> : null}
             </button>
           ))}
@@ -658,10 +924,46 @@ function MainLayout({ dark, setDark, currentUser, roles, setRoles, local, setLoc
               {activeView==="general" ? "🌐 Todos los locales" : `${LOCAL_META[local]?.icon||""} ${local}`}
             </p>
           </div>
+          {/* Global search */}
+          <div style={{ position:"relative" }}>
+            <input
+              value={globalSearch}
+              onChange={e => { setGlobalSearch(e.target.value); setShowGSearch(true); }}
+              onFocus={() => setShowGSearch(true)}
+              onBlur={() => setTimeout(()=>setShowGSearch(false),200)}
+              placeholder="🔍 Buscar vehículo, VIN, usuario..."
+              style={{ ...inp(t), width:260, fontSize:13, padding:"7px 14px", borderRadius:10 }}
+            />
+            {showGSearch && gResults.length > 0 && (
+              <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, width:340,
+                background:t.card, border:`1px solid ${t.border}`, borderRadius:12,
+                boxShadow:"0 8px 32px rgba(0,0,0,0.3)", zIndex:100, overflow:"hidden" }}>
+                {gResults.map((r,i) => (
+                  <div key={i} onClick={() => {
+                    if (r.type==="vehicle") {
+                      if (r.v.localId !== local && can("view_all_locals")) setLocal(r.v.localId);
+                      setView("inventory");
+                    }
+                    setGlobalSearch(""); setShowGSearch(false);
+                  }} style={{ padding:"10px 14px", display:"flex", gap:10,
+                    alignItems:"center", cursor:"pointer",
+                    borderBottom:i<gResults.length-1?`1px solid ${t.border}`:"none" }}
+                    onMouseOver={e=>e.currentTarget.style.background=t.card2}
+                    onMouseOut={e=>e.currentTarget.style.background=""}>
+                    <span style={{ fontSize:20 }}>{r.icon}</span>
+                    <div>
+                      <div style={{ fontWeight:600, color:t.text, fontSize:13 }}>{r.label}</div>
+                      <div style={{ fontSize:11, color:t.muted }}>{r.sub}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
           <div style={{ display:"flex", gap:8 }}>
             <button onClick={() => setChatOpen(o => !o)} style={{
               ...btn(t, chatOpen ? "primary" : "default"), fontSize:13,
-              boxShadow: chatOpen ? "0 0 0 2px #F59E0B44" : "none"
+              boxShadow: chatOpen ? "0 0 0 2px #DC262644" : "none"
             }}>
               🤖 {chatOpen ? "Cerrar IA" : "AutoStock IA"}
             </button>
@@ -672,34 +974,88 @@ function MainLayout({ dark, setDark, currentUser, roles, setRoles, local, setLoc
         </div>
         {/* Main scroll area */}
         <div style={{ flex:1, overflowY:"auto", padding:24 }}>
-          {activeView==="inventory" &&
+{activeView==="inventory" &&
             <InventoryView t={t} vehicles={vehicles} setVehicles={setVehicles}
               local={local} can={can} currentUser={currentUser}
               pending={pending} setPending={setPending}
               preps={preps} setPreps={setPreps}
               events={events} setEvents={setEvents} users={users}
-              locations={locations} history={history} addHistory={addHistory} />}
+              locations={locations} history={history} addHistory={addHistory}
+              prepRequests={prepRequests} setPrepRequests={setPrepRequests}
+              prepConfig={prepConfig}
+              transfers={transfers} setTransfers={setTransfers}
+              addNotification={addNotification}
+              reservations={reservations} setReservations={setReservations} />}
           {activeView==="pending" &&
             <PendingView t={t} pending={pending} setPending={setPending}
-              currentUser={currentUser} setVehicles={setVehicles} />}
+              currentUser={currentUser} users={users} roles={roles}
+              vehicles={vehicles} preps={preps} events={events} local={local}
+              transfers={transfers} setTransfers={setTransfers}
+              reservations={reservations} setReservations={setReservations}
+              notifications={notifications} setNotifications={setNotifications}
+              addNotification={addNotification}
+              prepRequests={prepRequests} setPrepRequests={setPrepRequests}
+              stockMinimums={stockMinimums} setStockMinimums={setStockMinimums}
+              can={can} addHistory={addHistory} setPreps={setPreps}
+              setEvents={setEvents} />}
+          {activeView==="stock_global" && can("view_all_stock") &&
+            <StockSpectatorView t={t} vehicles={vehicles} local={local}
+              currentUser={currentUser} users={users} locations={locations}
+              transfers={transfers} setTransfers={setTransfers}
+              reservations={reservations} setReservations={setReservations}
+              notifications={notifications} addNotification={addNotification}
+              addHistory={addHistory} />}
           {activeView==="calendar" &&
             <CalendarView t={t} events={events} setEvents={setEvents}
               local={local} currentUser={currentUser} can={can} />}
           {activeView==="preparations" && can("manage_preparations") &&
             <PreparationsView t={t} preps={preps} setPreps={setPreps}
               vehicles={vehicles} events={events} setEvents={setEvents}
-              local={local} currentUser={currentUser} users={users} can={can} />}
+              local={local} currentUser={currentUser} users={users} can={can}
+              prepConfig={prepConfig} setPrepConfig={setPrepConfig}
+              prepRequests={prepRequests} setPrepRequests={setPrepRequests}
+              addHistory={addHistory} addNotification={addNotification} />}
+          {activeView==="reports" && can("view_reports") &&
+            <ReportsView t={t} vehicles={vehicles} history={history}
+              preps={preps} transfers={transfers} users={users}
+              local={local} can={can} currentUser={currentUser} />}
           {activeView==="general" && can("view_general") &&
             <GeneralView t={t} vehicles={vehicles} events={events} pending={pending}
               currentUser={currentUser} roles={roles}
               onSelectLocal={(l) => { setLocal(l); setView("inventory"); }}
-              standalone={false} />}
+              standalone={false}
+              transfers={transfers} reservations={reservations}
+              history={history} stockMinimums={stockMinimums}
+              setStockMinimums={setStockMinimums} />}
           {activeView==="admin" && adm &&
             <AdminView t={t} users={users} setUsers={setUsers}
               roles={roles} setRoles={setRoles} currentUser={currentUser}
-              locations={locations} setLocations={setLocations} local={local} />}
+              locations={locations} setLocations={setLocations} local={local}
+              accessLog={accessLog} />}
         </div>
       </div>
+
+      {/* Mobile bottom nav */}
+      {isMobile && (
+        <div style={{ position:"fixed", bottom:0, left:0, right:0,
+          background:t.sidebar, borderTop:"1px solid rgba(255,255,255,0.08)",
+          padding:"6px 4px", zIndex:90, display:"flex", justifyContent:"space-around" }}>
+          {navItems.slice(0,5).map(item => (
+            <button key={item.id} onClick={()=>setView(item.id)} style={{
+              background:"none", border:"none",
+              color:activeView===item.id?t.sidebarActive:t.sidebarMuted,
+              display:"flex", flexDirection:"column", alignItems:"center", gap:1,
+              padding:"4px 8px", cursor:"pointer", flex:1, minWidth:0 }}>
+              <span style={{ fontSize:20 }}>{item.icon}</span>
+              <span style={{ fontSize:9, fontWeight:activeView===item.id?700:400 }}>
+                {item.label.split(" ")[0]}
+              </span>
+              {item.badge ? <span style={{ background:"#DC2626", color:"#1A1A20", borderRadius:8,
+                padding:"0 4px", fontSize:9, fontWeight:800 }}>{item.badge}</span> : null}
+            </button>
+          ))}
+        </div>
+      )}
 
       <ChatPanel
         t={t} open={chatOpen} onClose={() => setChatOpen(false)}
@@ -715,19 +1071,536 @@ function MainLayout({ dark, setDark, currentUser, roles, setRoles, local, setLoc
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
+   DASHBOARD VIEW
+══════════════════════════════════════════════════════════════════════════════ */
+function DashboardView({ t, vehicles, preps, transfers, reservations, prepRequests,
+  notifications, history, currentUser, local, can, setView, roles, users }) {
+
+  const role = roles.find(r => r.id === currentUser.roleId);
+  const now  = new Date(); now.setHours(0,0,0,0);
+
+  // Stats
+  const localVehs   = vehicles.filter(v => v.localId === local);
+  const activePreps = preps.filter(p => p.localId===local && p.status==="pending");
+  const overduePreps= activePreps.filter(p => p.dueDate && new Date(p.dueDate)<now);
+  const pendingTransfers = transfers.filter(t2 => t2.toLocal===local && t2.status==="pending");
+  const pendingRequests  = prepRequests.filter(r => r.localId===local && r.status==="pending");
+  const unreadNotifs = notifications.filter(n => n.userId===currentUser.id && !n.read);
+  const recentHistory = [...history].reverse().slice(0,5);
+
+  // Vehicle status breakdown
+  const byStatus = {};
+  localVehs.forEach(v => {
+    const s = v.status||"available";
+    byStatus[s] = (byStatus[s]||0)+1;
+  });
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+
+  const StatCard = ({ icon, value, label, color, sub, onClick }) => (
+    <div onClick={onClick} style={{ background:t.card, border:`1px solid ${t.border}`,
+      borderRadius:14, padding:"18px 20px", flex:1, minWidth:140,
+      cursor:onClick?"pointer":"default",
+      transition:"transform 0.15s, box-shadow 0.15s",
+      boxShadow: onClick?"0 2px 8px rgba(0,0,0,0.1)":"none" }}
+      onMouseOver={e=>{if(onClick){e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 8px 24px rgba(0,0,0,0.15)";}}}
+      onMouseOut={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow=onClick?"0 2px 8px rgba(0,0,0,0.1)":"none";}}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:12 }}>
+        <div style={{ width:40, height:40, borderRadius:10, background:color+"22",
+          display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>{icon}</div>
+        {sub && <span style={{ fontSize:11, color:"#EF4444", fontWeight:700,
+          background:"#EF444418", borderRadius:20, padding:"2px 8px" }}>{sub}</span>}
+      </div>
+      <div style={{ fontSize:32, fontWeight:900, color:t.text, lineHeight:1 }}>{value}</div>
+      <div style={{ fontSize:12, color:t.muted, marginTop:4 }}>{label}</div>
+    </div>
+  );
+
+  const ActionCard = ({ icon, label, desc, color, onClick }) => (
+    <button onClick={onClick} style={{ ...btn(t), flexDirection:"column", alignItems:"flex-start",
+      padding:"16px", height:"auto", gap:8, flex:1, minWidth:140, textAlign:"left",
+      border:`1px solid ${color}33`, background:color+"0A" }}
+      onMouseOver={e=>{e.currentTarget.style.background=color+"18";e.currentTarget.style.borderColor=color+"66";}}
+      onMouseOut={e=>{e.currentTarget.style.background=color+"0A";e.currentTarget.style.borderColor=color+"33";}}>
+      <span style={{ fontSize:24 }}>{icon}</span>
+      <div>
+        <div style={{ fontWeight:700, color:t.text, fontSize:13 }}>{label}</div>
+        <div style={{ fontSize:11, color:t.muted, marginTop:2 }}>{desc}</div>
+      </div>
+    </button>
+  );
+
+  return (
+    <div style={{ padding:"28px 32px", maxWidth:1100, margin:"0 auto" }}>
+
+      {/* Header */}
+      <div style={{ marginBottom:28 }}>
+        <h1 style={{ margin:"0 0 4px", fontSize:26, fontWeight:900, color:t.text }}>
+          {greeting}, {currentUser.name.split(" ")[0]} 👋
+        </h1>
+        <p style={{ margin:0, color:t.muted, fontSize:14 }}>
+          {LOCAL_META[local]?.icon} {local} · {role?.name} ·{" "}
+          {new Date().toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"})}
+        </p>
+      </div>
+
+      {/* Alerts bar */}
+      {(overduePreps.length>0 || pendingTransfers.length>0 || unreadNotifs.length>0) && (
+        <div style={{ background:"#EF444410", border:"1px solid #EF444433",
+          borderRadius:12, padding:"12px 18px", marginBottom:24,
+          display:"flex", gap:16, flexWrap:"wrap", alignItems:"center" }}>
+          <span style={{ fontWeight:700, color:"#EF4444", fontSize:14 }}>⚠️ Requiere atención:</span>
+          {overduePreps.length>0 && <span style={{ fontSize:13, color:"#EF4444" }}>{overduePreps.length} preparación{overduePreps.length!==1?"es":""} vencida{overduePreps.length!==1?"s":""}</span>}
+          {pendingTransfers.length>0 && <span style={{ fontSize:13, color:"#DC2626" }}>· {pendingTransfers.length} traslado{pendingTransfers.length!==1?"s":""} por confirmar</span>}
+          {unreadNotifs.length>0 && <span style={{ fontSize:13, color:"#3B82F6" }}>· {unreadNotifs.length} notificación{unreadNotifs.length!==1?"es":""} sin leer</span>}
+        </div>
+      )}
+
+      {/* Main stats */}
+      <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginBottom:24 }}>
+        <StatCard icon="🚘" value={localVehs.length} label="Vehículos en inventario"
+          color="#3B82F6" onClick={()=>setView("inventory")} />
+        <StatCard icon="✅" value={localVehs.filter(v=>(v.status||"available")==="available").length}
+          label="Disponibles" color="#22C55E" onClick={()=>setView("inventory")} />
+        <StatCard icon="🔧" value={activePreps.length}
+          label="Preparaciones activas" color="#DC2626"
+          sub={overduePreps.length>0?overduePreps.length+" vencidas":null}
+          onClick={()=>setView("preparations")} />
+        {(pendingTransfers.length>0||pendingRequests.length>0) && (
+          <StatCard icon="📋" value={pendingTransfers.length+pendingRequests.length}
+            label="Solicitudes pendientes" color="#8B5CF6"
+            onClick={()=>setView("pending")} />
+        )}
+      </div>
+
+      {/* Status breakdown */}
+      <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:24 }}>
+        {Object.entries(VEHICLE_STATUS).map(([k,v]) => {
+          const count = byStatus[k]||0;
+          if (!count) return null;
+          return (
+            <span key={k} style={{ fontSize:12, fontWeight:700, padding:"5px 14px",
+              borderRadius:20, background:v.color+"18", color:v.color,
+              border:`1px solid ${v.color}33` }}>
+              {v.icon} {v.label}: {count}
+            </span>
+          );
+        })}
+      </div>
+
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
+
+        {/* Quick actions */}
+        <div>
+          <h3 style={{ margin:"0 0 12px", color:t.text, fontSize:15, fontWeight:700 }}>
+            ⚡ Acciones rápidas
+          </h3>
+          <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+            {can("edit_inventory") && (
+              <ActionCard icon="➕" label="Agregar vehículo"
+                desc="Ingresar un auto al inventario" color="#22C55E"
+                onClick={()=>setView("inventory")} />
+            )}
+            {can("manage_preparations") && (
+              <ActionCard icon="🔧" label="Nueva preparación"
+                desc="Asignar prep a un vehículo" color="#DC2626"
+                onClick={()=>setView("preparations")} />
+            )}
+            {can("request_transfer") && (
+              <ActionCard icon="🔄" label="Ver stock global"
+                desc="Consultar otros locales" color="#3B82F6"
+                onClick={()=>setView(can("view_all_locals")?"general":"stock_global")} />
+            )}
+            <ActionCard icon="📅" label="Calendario"
+              desc="Eventos y recordatorios" color="#8B5CF6"
+              onClick={()=>setView("calendar")} />
+          </div>
+        </div>
+
+        {/* Recent activity */}
+        <div>
+          <h3 style={{ margin:"0 0 12px", color:t.text, fontSize:15, fontWeight:700 }}>
+            📋 Actividad reciente
+          </h3>
+          {recentHistory.length===0 ? (
+            <div style={{ background:t.card, border:`1px solid ${t.border}`, borderRadius:12,
+              padding:"24px", textAlign:"center", color:t.muted }}>
+              <div style={{ fontSize:32, marginBottom:8 }}>📋</div>
+              <p style={{ margin:0, fontSize:13 }}>Sin actividad registrada aún</p>
+            </div>
+          ) : (
+            <div style={{ background:t.card, border:`1px solid ${t.border}`,
+              borderRadius:12, overflow:"hidden" }}>
+              {recentHistory.map((h,i) => {
+                const v   = vehicles.find(x=>x.id===h.vehicleId);
+                const meta= ACTION_META[h.action]||{icon:"📌",color:t.muted};
+                return (
+                  <div key={h.id} style={{ padding:"11px 16px", display:"flex", gap:10,
+                    alignItems:"center",
+                    borderBottom:i<recentHistory.length-1?`1px solid ${t.border}`:"none" }}>
+                    <span style={{ fontSize:18, flexShrink:0 }}>{meta.icon}</span>
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <div style={{ fontSize:13, color:t.text, fontWeight:500,
+                        overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                        {h.details}
+                      </div>
+                      <div style={{ fontSize:11, color:t.muted }}>
+                        {h.userName} · {h.timestamp}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   REPORTS VIEW
+══════════════════════════════════════════════════════════════════════════════ */
+function ReportsView({ t, vehicles, history, preps, transfers, users, local, can, currentUser }) {
+  const [period,      setPeriod]      = useState("weekly");   // weekly | monthly | annual
+  const [showHistory, setShowHistory] = useState(false);
+
+  /* ── Date helpers ── */
+  const parseTs = ts => {
+    if (!ts) return null;
+    try {
+      // Format: "3/6/2025, 14:23:45" or "03-06-2025 14:23"
+      const parts = ts.split(",")[0].trim().split("/");
+      if (parts.length === 3) {
+        const [d,m,y] = parts;
+        return new Date(parseInt(y), parseInt(m)-1, parseInt(d));
+      }
+    } catch(e) {}
+    return new Date(ts);
+  };
+
+  const getRange = (p, offset=0) => {
+    const now = new Date();
+    let start, end, label, shortLabel;
+    if (p === "weekly") {
+      const day = now.getDay() || 7;
+      start = new Date(now); start.setDate(now.getDate() - day + 1 - offset*7); start.setHours(0,0,0,0);
+      end   = new Date(start); end.setDate(start.getDate() + 6); end.setHours(23,59,59,999);
+      const opts = {day:"numeric",month:"short"};
+      label = `Semana del ${start.toLocaleDateString("es-CL",opts)} al ${end.toLocaleDateString("es-CL",opts)}${offset===0?" (actual)":""}`;
+      shortLabel = `S-${Math.ceil((start.getDate())/7)} ${start.toLocaleDateString("es-CL",{month:"short",year:"2-digit"})}`;
+    } else if (p === "monthly") {
+      start = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+      end   = new Date(now.getFullYear(), now.getMonth() - offset + 1, 0, 23, 59, 59);
+      label = start.toLocaleDateString("es-CL",{month:"long",year:"numeric"});
+      shortLabel = start.toLocaleDateString("es-CL",{month:"short",year:"2-digit"});
+      if (offset===0) label += " (en curso)";
+    } else {
+      const yr = now.getFullYear() - offset;
+      start = new Date(yr, 0, 1);
+      end   = new Date(yr, 11, 31, 23, 59, 59);
+      label = `Año ${yr}${offset===0?" (en curso)":""}`;
+      shortLabel = String(yr);
+    }
+    return { start, end, label, shortLabel };
+  };
+
+  const calcStats = (start, end) => {
+    const inRange = h => {
+      const d = parseTs(h.timestamp);
+      return d && d >= start && d <= end;
+    };
+    const hInRange = history.filter(inRange);
+
+    const ingresados   = hInRange.filter(h=>h.action==="created"||h.action==="imported").length;
+    const completadas  = hInRange.filter(h=>h.action==="prep_completed").length;
+    const traslados    = hInRange.filter(h=>h.action==="transfer_confirmed").length;
+    const vendidos     = hInRange.filter(h=>h.action==="status_changed"&&h.details?.includes("Vendido")).length;
+    const ubicaciones  = hInRange.filter(h=>h.action==="location_changed").length;
+    const movimientos  = hInRange.length;
+
+    // Stock al final del período
+    const localStock = vehicles.filter(v => v.localId === local).length;
+
+    // Top usuarios activos
+    const userActivity = {};
+    hInRange.forEach(h => {
+      if (!h.userName) return;
+      userActivity[h.userName] = (userActivity[h.userName]||0)+1;
+    });
+    const topUsers = Object.entries(userActivity)
+      .sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+    // Desglose por tipo de acción
+    const byAction = {};
+    hInRange.forEach(h => { byAction[h.action]=(byAction[h.action]||0)+1; });
+
+    return { ingresados, completadas, traslados, vendidos, ubicaciones, movimientos, localStock, topUsers, byAction, total:hInRange.length };
+  };
+
+  const currentRange = getRange(period, 0);
+  const stats        = calcStats(currentRange.start, currentRange.end);
+
+  // Progress within period
+  const now = new Date();
+  const totalMs    = currentRange.end - currentRange.start;
+  const elapsedMs  = Math.min(now - currentRange.start, totalMs);
+  const progress   = Math.round((elapsedMs/totalMs)*100);
+
+  // Historical periods (last 8w / 12m / 3y)
+  const histCount = period==="weekly"?8:period==="monthly"?12:3;
+  const historicalPeriods = Array.from({length:histCount},(_, i)=>i+1).map(i => {
+    const r = getRange(period, i);
+    return { ...r, stats: calcStats(r.start, r.end) };
+  });
+
+  const STAT_DEFS = [
+    { key:"ingresados",  label:"Vehículos ingresados", icon:"📥", color:"#3B82F6" },
+    { key:"vendidos",    label:"Marcados como vendidos",icon:"💰", color:"#8B5CF6" },
+    { key:"completadas", label:"Preparaciones hechas",  icon:"✅", color:"#22C55E" },
+    { key:"traslados",   label:"Traslados confirmados", icon:"🔄", color:"#06B6D4" },
+    { key:"movimientos", label:"Movimientos en historial",icon:"📋",color:"#DC2626" },
+  ];
+
+  return (
+    <div style={{ padding:"24px 28px", maxWidth:900, margin:"0 auto" }}>
+
+      {/* Header */}
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start",
+        marginBottom:24, flexWrap:"wrap", gap:12 }}>
+        <div>
+          <h2 style={{ margin:"0 0 4px", fontSize:20, fontWeight:800, color:t.text }}>
+            📊 Resumen
+          </h2>
+          <p style={{ margin:0, fontSize:13, color:t.muted }}>
+            {local} · Estadísticas de actividad del inventario
+          </p>
+        </div>
+        <div style={{ display:"flex", gap:6 }}>
+          {[["weekly","Semanal"],["monthly","Mensual"],["annual","Anual"]].map(([p,l])=>(
+            <button key={p} onClick={()=>{setPeriod(p);setShowHistory(false);}}
+              style={{ ...btn(t, period===p?"primary":"default"), fontSize:13, padding:"6px 16px" }}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Current period header */}
+      <div style={{ background:t.card, border:`1px solid ${t.border}`,
+        borderRadius:14, padding:"16px 20px", marginBottom:20 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
+          marginBottom:10, flexWrap:"wrap", gap:8 }}>
+          <span style={{ fontWeight:700, color:t.text, fontSize:15 }}>
+            {currentRange.label}
+          </span>
+          <span style={{ fontSize:12, color:t.muted }}>
+            {progress}% del período transcurrido
+          </span>
+        </div>
+        {/* Progress bar */}
+        <div style={{ height:6, background:t.card2, borderRadius:6, overflow:"hidden" }}>
+          <div style={{ height:"100%", width:`${progress}%`,
+            background:"linear-gradient(90deg,#3B82F6,#8B5CF6)",
+            borderRadius:6, transition:"width 0.5s ease" }}/>
+        </div>
+      </div>
+
+      {/* Stats grid */}
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",
+        gap:12, marginBottom:24 }}>
+        {STAT_DEFS.map(d => (
+          <div key={d.key} style={{ background:t.card, border:`1px solid ${t.border}`,
+            borderRadius:12, padding:"16px 18px" }}>
+            <div style={{ width:36, height:36, borderRadius:8,
+              background:d.color+"18", display:"flex", alignItems:"center",
+              justifyContent:"center", fontSize:18, marginBottom:10 }}>{d.icon}</div>
+            <div style={{ fontSize:28, fontWeight:800, color:t.text,
+              lineHeight:1 }}>{stats[d.key]||0}</div>
+            <div style={{ fontSize:11, color:t.muted, marginTop:4,
+              lineHeight:1.3 }}>{d.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Top users + breakdown row */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, marginBottom:24 }}>
+
+        {/* Top usuarios */}
+        <div style={{ background:t.card, border:`1px solid ${t.border}`,
+          borderRadius:12, padding:"16px 18px" }}>
+          <p style={{ margin:"0 0 12px", fontWeight:700, color:t.text, fontSize:14 }}>
+            👤 Usuarios más activos
+          </p>
+          {stats.topUsers.length===0 ? (
+            <p style={{ margin:0, color:t.muted, fontSize:13, fontStyle:"italic" }}>
+              Sin actividad en este período
+            </p>
+          ) : stats.topUsers.map(([name,count],i)=>(
+            <div key={name} style={{ display:"flex", alignItems:"center", gap:10,
+              marginBottom:8, padding:"8px 10px", background:t.card2, borderRadius:8 }}>
+              <span style={{ fontSize:16, fontWeight:800, color:t.muted,
+                width:20, textAlign:"center" }}>{i+1}</span>
+              <span style={{ flex:1, fontSize:13, color:t.text, fontWeight:600 }}>{name}</span>
+              <span style={{ fontSize:12, fontWeight:700, padding:"2px 8px",
+                borderRadius:12, background:t.accent+"22", color:t.accent }}>
+                {count} acciones
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Desglose por acción */}
+        <div style={{ background:t.card, border:`1px solid ${t.border}`,
+          borderRadius:12, padding:"16px 18px" }}>
+          <p style={{ margin:"0 0 12px", fontWeight:700, color:t.text, fontSize:14 }}>
+            📋 Tipos de movimiento
+          </p>
+          {Object.keys(stats.byAction).length===0 ? (
+            <p style={{ margin:0, color:t.muted, fontSize:13, fontStyle:"italic" }}>
+              Sin movimientos en este período
+            </p>
+          ) : Object.entries(stats.byAction).slice(0,5).map(([action,count])=>{
+            const meta = ACTION_META[action]||{icon:"📌",label:action,color:t.muted};
+            return (
+              <div key={action} style={{ display:"flex", alignItems:"center", gap:8,
+                marginBottom:7 }}>
+                <span style={{ fontSize:14, flexShrink:0 }}>{meta.icon}</span>
+                <span style={{ flex:1, fontSize:12, color:t.muted }}>{meta.label||action}</span>
+                <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                  <div style={{ height:4, borderRadius:4,
+                    width:Math.max(8,Math.round((count/stats.total)*80))+"px",
+                    background:meta.color||t.accent }}/>
+                  <span style={{ fontSize:11, fontWeight:700, color:t.text,
+                    minWidth:16, textAlign:"right" }}>{count}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Historical toggle */}
+      <button onClick={()=>setShowHistory(p=>!p)}
+        style={{ ...btn(t), width:"100%", justifyContent:"center", padding:"10px",
+          fontSize:13, marginBottom:showHistory?14:0 }}>
+        {showHistory?"▲ Ocultar historial":"▼ Ver períodos anteriores"}
+      </button>
+
+      {/* Historical periods */}
+      {showHistory && (
+        <div style={{ display:"grid",
+          gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))", gap:12 }}>
+          {historicalPeriods.map((hp,i) => (
+            <div key={i} style={{ background:t.card, border:`1px solid ${t.border}`,
+              borderRadius:12, padding:"14px 16px" }}>
+              <p style={{ margin:"0 0 10px", fontSize:12, fontWeight:700,
+                color:t.muted }}>{hp.shortLabel}</p>
+              {STAT_DEFS.slice(0,3).map(d=>(
+                <div key={d.key} style={{ display:"flex", justifyContent:"space-between",
+                  marginBottom:6, fontSize:12 }}>
+                  <span style={{ color:t.muted }}>{d.icon} {d.label.split(" ")[0]}</span>
+                  <span style={{ fontWeight:700, color:hp.stats[d.key]>0?t.text:t.muted }}>
+                    {hp.stats[d.key]||0}
+                  </span>
+                </div>
+              ))}
+              <div style={{ marginTop:8, paddingTop:8, borderTop:`1px solid ${t.border}`,
+                fontSize:11, color:t.muted, display:"flex", justifyContent:"space-between" }}>
+                <span>Total movimientos</span>
+                <span style={{ fontWeight:700, color:t.text }}>{hp.stats.movimientos||0}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
    INVENTORY VIEW
 ══════════════════════════════════════════════════════════════════════════════ */
-function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pending, setPending, preps, setPreps, events, setEvents, users, locations, history, addHistory }) {
+/* ── Bulk Prep Modal ─────────────────────────────────────────────────────── */
+function BulkPrepModal({ t, vehicles, currentUser, users, local, can, prepConfig, onSave, onClose }) {
+  const [dueDate,      setDueDate]      = useState(todayStr());
+  const [assignedToId, setAssignedToId] = useState("");
+  const [notes,        setNotes]        = useState("");
+  const isManager = can("manage_preparations");
+
+  return (
+    <div style={modalOverlay}>
+      <div style={{...modalBox(t), maxWidth:440}}>
+        <h3 style={{margin:"0 0 4px", color:t.text, fontSize:16}}>
+          🔧 {isManager?"Asignar Preparación":"Solicitar Preparación"} — {vehicles.length} vehículos
+        </h3>
+        <div style={{background:t.card2, border:`1px solid ${t.border}`, borderRadius:10,
+          padding:"10px 14px", marginBottom:14}}>
+          <div style={{fontSize:12, color:t.muted, marginBottom:4}}>Vehículos seleccionados:</div>
+          <div style={{display:"flex", flexWrap:"wrap", gap:4}}>
+            {vehicles.map(v => (
+              <span key={v.id} style={{background:t.card, border:`1px solid ${t.border}`,
+                borderRadius:6, padding:"2px 8px", fontSize:11, color:t.text}}>
+                {v.brand} {v.model} ({v.internalNum||v.vin})
+              </span>
+            ))}
+          </div>
+        </div>
+        <div style={{display:"grid", gap:12, marginBottom:16}}>
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+              FECHA {isManager?"LÍMITE":"DESEADA"}
+            </label>
+            <input type="date" style={inp(t)} value={dueDate} onChange={e=>setDueDate(e.target.value)}/>
+          </div>
+          {isManager && (
+            <div>
+              <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+                ASIGNAR A
+              </label>
+              <select style={inp(t)} value={assignedToId} onChange={e=>setAssignedToId(e.target.value)}>
+                <option value="">— Sin asignar —</option>
+                {users.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}
+              </select>
+            </div>
+          )}
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>NOTAS</label>
+            <textarea style={{...inp(t), height:64, resize:"vertical"}} value={notes}
+              onChange={e=>setNotes(e.target.value)} placeholder="Instrucciones para todos los vehículos..."/>
+          </div>
+        </div>
+        <div style={{display:"flex", gap:8, justifyContent:"flex-end"}}>
+          <button onClick={onClose} style={btn(t)}>Cancelar</button>
+          <button onClick={() => onSave({dueDate, assignedToId, notes})} style={btn(t,"primary")}>
+            {isManager?"✅ Asignar a los "+vehicles.length+" vehículos":"📋 Enviar solicitudes"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pending, setPending, preps, setPreps, events, setEvents, users, locations, history, addHistory, prepRequests, setPrepRequests, prepConfig, transfers, setTransfers, addNotification, reservations, setReservations }) {
   const [search,     setSearch]     = useState("");
   const [showAdd,    setShowAdd]    = useState(false);
   const [editing,    setEditing]    = useState(null);
   const [confirmDel, setConfirmDel] = useState(null);
   const [showImport,    setShowImport]    = useState(false);
-  const [selectedIds,   setSelectedIds]   = useState(new Set());
-  const [confirmBulkDel,setConfirmBulkDel]= useState(false);
+  const [selectedIds,    setSelectedIds]    = useState(new Set());
+  const [selectionMode,  setSelectionMode]  = useState(false);
+  const [confirmBulkDel, setConfirmBulkDel] = useState(false);
+  const [bulkAction,     setBulkAction]     = useState(null); // "transfer"|"prep"|"location"
   const [assignPrepVehicle, setAssignPrepVehicle] = useState(null);
   const [condition,     setCondition]     = useState("new");
   const [showExportMenu,setShowExportMenu] = useState(false);
+  const [showBrandPanel,setShowBrandPanel] = useState(false);
+  const [selectedBrand, setSelectedBrand]  = useState(null);
 
   const exportExcel = (scope) => {
     const data = scope === "local" ? vehicles.filter(v => v.localId === local) : vehicles;
@@ -749,6 +1622,8 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
   };
   const [historyVehicle,setHistoryVehicle]= useState(null);
   const [quickLocVehicle,setQuickLocVehicle]=useState(null);
+  const [requestPrepVehicle,setRequestPrepVehicle]=useState(null);
+  const [transferVehicle,   setTransferVehicle]   = useState(null);
   const localLocations = locations.filter(l=>l.localId===local);
 
   useEffect(() => { setSelectedIds(new Set()); }, [local]);
@@ -760,16 +1635,25 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
     else setSelectedIds(new Set(localVehicles.map(v=>v.id)));
   };
   const handleBulkDelete = () => {
+    [...selectedIds].forEach(id => {
+      const v = vehicles.find(x=>x.id===id);
+      if (v) addHistory(id,"deleted",`Eliminado: ${v.brand} ${v.model}`,currentUser.id,currentUser.name);
+    });
     setVehicles(prev => prev.filter(v => !selectedIds.has(v.id)));
     setSelectedIds(new Set());
     setConfirmBulkDel(false);
+    setSelectionMode(false);
   };
+
+  const exitSelection = () => { setSelectionMode(false); setSelectedIds(new Set()); setBulkAction(null); };
 
   const allLocalVehicles = vehicles.filter(v => v.localId === local);
   const conditionCounts = { new: allLocalVehicles.filter(v=>(v.condition||"new")==="new").length, used: allLocalVehicles.filter(v=>v.condition==="used").length };
   const localVehicles = allLocalVehicles.filter(v => (v.condition||"new") === condition && (!search ||
     [v.brand,v.model,v.color,v.internalNum,v.vin,v.plate].some(f=>f?.toLowerCase().includes(search.toLowerCase()))
   ));
+
+  const selectedVehicles = localVehicles.filter(v => selectedIds.has(v.id));
 
   const handleSave = (data) => {
     if (editing) {
@@ -807,12 +1691,13 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
         <input style={{ ...inp(t), maxWidth:320 }} value={search}
           onChange={e=>setSearch(e.target.value)} placeholder="🔍  Buscar marca, modelo, VIN..." />
         <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
-          {can("edit_inventory") && selectedIds.size > 0 && (
-            <button onClick={() => setConfirmBulkDel(true)} style={{ ...btn(t,"danger") }}>
-              🗑️ Eliminar {selectedIds.size} seleccionado{selectedIds.size!==1?"s":""}
+          {can("edit_inventory") && (
+            <button onClick={() => selectionMode ? exitSelection() : setSelectionMode(true)}
+              style={{ ...btn(t, selectionMode?"primary":"default"), fontWeight:600 }}>
+              {selectionMode ? `✕ Cancelar (${selectedIds.size})` : "☑️ Seleccionar"}
             </button>
           )}
-          {can("import_excel") && <button onClick={() => setShowImport(true)} style={btn(t)}>Importar Excel</button>}
+          {can("import_excel") && !selectionMode && <button onClick={() => setShowImport(true)} style={btn(t)}>Importar Excel</button>}
           {can("import_excel") && (
             <div style={{position:"relative"}}>
               <button onClick={() => setShowExportMenu(p=>!p)} style={btn(t)}>
@@ -838,12 +1723,57 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
         </div>
       </div>
 
+      {/* ── Bulk action bar ── */}
+      {selectionMode && selectedIds.size > 0 && (
+        <div style={{ position:"sticky", top:0, zIndex:40, background:t.card,
+          border:`2px solid ${t.accent}`, borderRadius:14, padding:"12px 18px",
+          marginBottom:14, display:"flex", alignItems:"center", gap:10, flexWrap:"wrap",
+          boxShadow:"0 4px 24px rgba(245,158,11,0.2)" }}>
+          <span style={{ fontWeight:800, color:t.accent, fontSize:14 }}>
+            ☑️ {selectedIds.size} seleccionado{selectedIds.size!==1?"s":""}
+          </span>
+          <div style={{ flex:1 }}/>
+          {can("request_transfer") && (
+            <button onClick={() => setBulkAction("transfer")}
+              style={{ ...btn(t), color:"#3B82F6", borderColor:"#3B82F644", fontSize:13 }}>
+              🔄 Trasladar
+            </button>
+          )}
+          {(can("manage_preparations")||can("request_prep")) && (
+            <button onClick={() => setBulkAction("prep")}
+              style={{ ...btn(t), color:"#DC2626", borderColor:"#DC262644", fontSize:13 }}>
+              🔧 Preparar
+            </button>
+          )}
+          {localLocations.length > 0 && (
+            <button onClick={() => setBulkAction("location")}
+              style={{ ...btn(t), color:"#8B5CF6", borderColor:"#8B5CF644", fontSize:13 }}>
+              📍 Mover ubicación
+            </button>
+          )}
+          {can("edit_inventory") && (
+            <button onClick={() => setConfirmBulkDel(true)}
+              style={{ ...btn(t), color:t.danger, borderColor:t.danger+"44", fontSize:13 }}>
+              🗑️ Eliminar
+            </button>
+          )}
+          <button onClick={() => { setSelectedIds(new Set()); }}
+            style={{ ...btn(t), fontSize:12, color:t.muted }}>
+            Deseleccionar todo
+          </button>
+        </div>
+      )}
+
       {/* Summary badge */}
-      <div style={{ marginBottom:12 }}>
+      <div style={{ marginBottom:12, display:"flex", alignItems:"center", gap:8 }}>
         <span style={{ background:LOCAL_META[local]?.color+"22", color:LOCAL_META[local]?.color,
           borderRadius:20, padding:"4px 14px", fontSize:13, fontWeight:700 }}>
           {condition==="new" ? "🆕" : "🔄"} {localVehicles.length} {condition==="new"?"nuevo":"usado"}{localVehicles.length!==1?"s":""} — {local}
         </span>
+        <button onClick={()=>{setShowBrandPanel(p=>!p);setSelectedBrand(null);}}
+          style={{...btn(t, showBrandPanel?"primary":"default"), padding:"4px 14px", fontSize:12}}>
+          📊 Por marca
+        </button>
       </div>
 
       {/* Table */}
@@ -852,15 +1782,15 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
           <table style={{ width:"100%", borderCollapse:"collapse", fontSize:14, minWidth:700 }}>
             <thead>
               <tr style={{ background:t.card2 }}>
-                {can("edit_inventory") && (
+                {selectionMode && can("edit_inventory") && (
                   <th style={{ padding:"11px 14px", borderBottom:`1px solid ${t.border}`, width:40 }}>
                     <input type="checkbox"
                       checked={allSelected(localVehicles)}
                       onChange={() => toggleSelectAll(localVehicles)}
-                      style={{ accentColor:"#F59E0B", width:16, height:16, cursor:"pointer" }} />
+                      style={{ accentColor:"#DC2626", width:16, height:16, cursor:"pointer" }} />
                   </th>
                 )}
-                {["Marca","Modelo","Color","N° Interno","VIN / Chasis","Patente","📍 Ubicación",""].map((h,i) => (
+                {["Marca","Modelo","Color","N° Interno","VIN / Chasis","Patente","📍 Ubicación","Estado",""].map((h,i) => (
                   <th key={i} style={{ padding:"11px 14px", textAlign:"left", fontWeight:700,
                     color:t.muted, fontSize:11, borderBottom:`1px solid ${t.border}`,
                     whiteSpace:"nowrap", textTransform:"uppercase", letterSpacing:0.5 }}>{h}</th>
@@ -869,28 +1799,81 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
             </thead>
             <tbody>
               {localVehicles.length===0 ? (
-                <tr><td colSpan={9} style={{ padding:"48px 16px", textAlign:"center", color:t.muted, fontSize:15 }}>
-                  No hay vehículos registrados en este local
+                <tr><td colSpan={10} style={{ padding:"56px 20px", textAlign:"center" }}>
+                  {search ? (
+                    <div>
+                      <div style={{ fontSize:40, marginBottom:10 }}>🔍</div>
+                      <p style={{ margin:"0 0 6px", fontWeight:700, color:t.text, fontSize:15 }}>
+                        Sin resultados para "{search}"
+                      </p>
+                      <p style={{ margin:0, color:t.muted, fontSize:13 }}>
+                        Prueba con otro término — marca, modelo, VIN o N° interno
+                      </p>
+                    </div>
+                  ) : allLocalVehicles.length === 0 ? (
+                    <div>
+                      <div style={{ fontSize:48, marginBottom:12 }}>🚗</div>
+                      <p style={{ margin:"0 0 6px", fontWeight:700, color:t.text, fontSize:16 }}>
+                        Este local no tiene vehículos aún
+                      </p>
+                      <p style={{ margin:"0 0 16px", color:t.muted, fontSize:13 }}>
+                        Importa un Excel o agrega el primer vehículo manualmente
+                      </p>
+                      {can("edit_inventory") && (
+                        <button onClick={() => setShowAdd(true)}
+                          style={{ ...btn(t,"primary"), padding:"9px 22px", fontSize:14 }}>
+                          ➕ Agregar primer vehículo
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div>
+                      <div style={{ fontSize:40, marginBottom:10 }}>
+                        {condition==="new" ? "🆕" : "🔄"}
+                      </div>
+                      <p style={{ margin:"0 0 6px", fontWeight:700, color:t.text, fontSize:15 }}>
+                        No hay vehículos {condition==="new"?"nuevos":"usados"} en {local}
+                      </p>
+                      <p style={{ margin:0, color:t.muted, fontSize:13 }}>
+                        Hay {allLocalVehicles.length} vehículo{allLocalVehicles.length!==1?"s":""} en el otro modo —{" "}
+                        <span style={{ color:"#F59E0B", cursor:"pointer", fontWeight:600 }}
+                          onClick={() => setCondition(condition==="new"?"used":"new")}>
+                          ver {condition==="new"?"usados →":"nuevos →"}
+                        </span>
+                      </p>
+                    </div>
+                  )}
                 </td></tr>
               ) : localVehicles.map(v => (
-                <tr key={v.id} style={{ borderBottom:`1px solid ${t.border}` }}
-                  onMouseOver={e => e.currentTarget.style.background = t.card2}
-                  onMouseOut={e  => e.currentTarget.style.background = ""}>
-                  {can("edit_inventory") && (
+                <tr key={v.id} style={{ borderBottom:`1px solid ${t.border}`,
+                  background: selectionMode && selectedIds.has(v.id) ? t.accent+"18" : "",
+                  cursor: selectionMode ? "pointer" : "default" }}
+                  onClick={() => selectionMode && toggleSelect(v.id)}
+                  onMouseOver={e => { if (!selectionMode) e.currentTarget.style.background = t.card2; }}
+                  onMouseOut={e  => { if (!selectionMode) e.currentTarget.style.background = ""; }}>
+                  {selectionMode && can("edit_inventory") && (
                     <td style={{ padding:"11px 14px" }} onClick={e=>e.stopPropagation()}>
                       <input type="checkbox" checked={selectedIds.has(v.id)}
                         onChange={() => toggleSelect(v.id)}
-                        style={{ accentColor:"#F59E0B", width:16, height:16, cursor:"pointer" }} />
+                        style={{ accentColor:"#DC2626", width:16, height:16, cursor:"pointer" }} />
                     </td>
                   )}
                   <td style={{ padding:"11px 14px", color:t.text, fontWeight:700 }}>
-                    {v.brand}
+                    <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                      {v.photos && v.photos[0] && (
+                        <img src={v.photos[0]} alt="" style={{ width:36, height:28,
+                          objectFit:"cover", borderRadius:5, flexShrink:0, border:`1px solid ${t.border}` }}/>
+                      )}
+                      <div>
+                        {v.brand}
                     <span style={{ marginLeft:6, fontSize:10,
                       background:(v.condition||"new")==="new"?"#22C55E22":"#8B5CF622",
                       color:(v.condition||"new")==="new"?"#22C55E":"#8B5CF6",
                       borderRadius:4, padding:"1px 5px", fontWeight:700 }}>
                       {(v.condition||"new")==="new"?"N":"U"}
                     </span>
+                    </div>
+                    </div>
                   </td>
                   <td style={{ padding:"11px 14px", color:t.text }}>{v.model}</td>
                   <td style={{ padding:"11px 14px", color:t.text }}>{v.color}</td>
@@ -904,6 +1887,28 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
                       ? <span style={{ background:t.info+"22", color:t.info, borderRadius:6,
                           padding:"3px 9px", fontWeight:700, fontSize:13, fontFamily:"monospace" }}>{v.plate}</span>
                       : <span style={{ color:t.muted, fontSize:12, fontStyle:"italic" }}>Sin patente</span>}
+                  </td>
+                  <td style={{ padding:"9px 12px" }}>
+                    {(() => {
+                      const st = VEHICLE_STATUS[v.status||"available"];
+                      return (
+                        <div style={{ position:"relative", display:"inline-block" }}>
+                          <select value={v.status||"available"}
+                            onChange={e => {
+                              const newStatus = e.target.value;
+                              setVehicles(prev => prev.map(x => x.id===v.id?{...x,status:newStatus}:x));
+                              addHistory(v.id,"status_changed",`Estado → ${VEHICLE_STATUS[newStatus]?.label}`,currentUser.id,currentUser.name);
+                            }}
+                            style={{ fontSize:11, fontWeight:700, padding:"3px 8px", borderRadius:8, border:"none",
+                              background:st.color+"22", color:st.color, cursor:"pointer",
+                              appearance:"none", paddingRight:20 }}>
+                            {Object.entries(VEHICLE_STATUS).map(([k,v2])=>(
+                              <option key={k} value={k}>{v2.icon} {v2.label}</option>
+                            ))}
+                          </select>
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td style={{ padding:"11px 14px" }}>
                     {(() => {
@@ -926,13 +1931,30 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
                         <button onClick={() => setConfirmDel(v.id)} style={{ ...btn(t), padding:"5px 10px", color:t.danger }}>🗑️</button>
                         <button onClick={() => setHistoryVehicle(v)}
                           style={{ ...btn(t), padding:"5px 10px", color:t.muted }} title="Ver historial">🕐</button>
+                        {can("request_transfer") && !v.inTransfer && (
+                          <button onClick={() => setTransferVehicle(v)}
+                            style={{ ...btn(t), padding:"5px 10px", fontSize:12,
+                              color:"#3B82F6", borderColor:"#3B82F644" }}
+                            title="Trasladar vehículo">🔄 Trasladar</button>
+                        )}
+                        {v.inTransfer && (
+                          <span style={{ fontSize:11, fontWeight:700, padding:"3px 8px",
+                            background:"#DC262622", color:"#DC2626", borderRadius:8 }}>
+                            🚛 En tránsito
+                          </span>
+                        )}
+                        {can("request_prep") && (
+                          <button onClick={() => setRequestPrepVehicle(v)}
+                            style={{ ...btn(t), padding:"5px 10px", fontSize:12, color:"#DC2626", borderColor:"#DC262644" }}
+                            title="Solicitar preparación">📋 Solicitar</button>
+                        )}
                         {can("manage_preparations") && (() => {
                           const active = preps.find(p=>p.vehicleId===v.id && (p.status==="pending"||p.status==="in_progress"));
                           return (
                             <button onClick={() => setAssignPrepVehicle(v)}
                               style={{ ...btn(t), padding:"5px 10px",
-                                color: active ? "#F59E0B" : t.muted,
-                                borderColor: active ? "#F59E0B44" : t.border }}
+                                color: active ? "#DC2626" : t.muted,
+                                borderColor: active ? "#DC262644" : t.border }}
                               title={active ? "En preparación" : "Asignar preparación"}>
                               🔧{active ? " ●" : ""}
                             </button>
@@ -959,6 +1981,169 @@ function InventoryView({ t, vehicles, setVehicles, local, can, currentUser, pend
           message={`¿Eliminar los ${selectedIds.size} vehículos seleccionados? Esta acción no se puede deshacer.`}
           confirmLabel={`Eliminar ${selectedIds.size} vehículos`}
           onConfirm={handleBulkDelete} onCancel={() => setConfirmBulkDel(false)} />}
+      {transferVehicle && (
+        <TransferModal t={t} vehicle={transferVehicle} currentUser={currentUser}
+          users={users} local={local}
+          onSave={(transfer) => {
+            setTransfers(prev => [...prev, transfer]);
+            setVehicles(prev => prev.map(v => v.id===transferVehicle.id
+              ? {...v, inTransfer:transfer.id} : v));
+            addHistory(transferVehicle.id, "transfer_initiated",
+              `Traslado iniciado hacia ${transfer.toLocal} por ${transfer.assignedTo}`,
+              currentUser.id, currentUser.name);
+            addNotification(null, "transfer_incoming",
+              `Viene ${transferVehicle.brand} ${transferVehicle.model} desde ${local}`,
+              transferVehicle.id);
+            setTransferVehicle(null);
+          }}
+          onClose={() => setTransferVehicle(null)} />
+      )}
+      {/* ── Brand panel (slides in from right) ── */}
+      {showBrandPanel && (() => {
+        const shown2 = vehicles.filter(v => v.localId === local);
+        const brands = {};
+        shown2.forEach(v => {
+          if (!brands[v.brand]) brands[v.brand] = { count:0, models:{}, new:0, used:0 };
+          brands[v.brand].count++;
+          if ((v.condition||"new")==="new") brands[v.brand].new++;
+          else brands[v.brand].used++;
+          const m = v.model||"–";
+          if (!brands[v.brand].models[m]) brands[v.brand].models[m] = [];
+          brands[v.brand].models[m].push(v);
+        });
+        return (
+          <div style={{position:"fixed",right:0,top:0,bottom:0,width:340,zIndex:70,
+            background:t.card,borderLeft:`1px solid ${t.border}`,
+            boxShadow:"-6px 0 32px rgba(0,0,0,0.2)",display:"flex",flexDirection:"column"}}>
+            <div style={{padding:"14px 16px",borderBottom:`1px solid ${t.border}`,
+              background:t.card2,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+              <div>
+                <div style={{fontWeight:800,color:t.text,fontSize:15}}>📊 Stock por Marca</div>
+                <div style={{fontSize:11,color:t.muted}}>{local} · {shown2.length} vehículos</div>
+              </div>
+              <button onClick={()=>{setShowBrandPanel(false);setSelectedBrand(null);}}
+                style={{...btn(t),padding:"5px 10px",fontSize:12}}>✕</button>
+            </div>
+            <div style={{flex:1,overflowY:"auto",padding:12}}>
+              {selectedBrand ? (
+                <>
+                  <button onClick={()=>setSelectedBrand(null)}
+                    style={{...btn(t),padding:"5px 12px",fontSize:12,marginBottom:12}}>
+                    ← Volver a marcas
+                  </button>
+                  <h4 style={{margin:"0 0 10px",color:t.text}}>{selectedBrand}</h4>
+                  {Object.entries(brands[selectedBrand]?.models||{}).map(([model,vehs])=>(
+                    <div key={model} style={{background:t.card2,border:`1px solid ${t.border}`,
+                      borderRadius:10,padding:"10px 12px",marginBottom:8}}>
+                      <div style={{fontWeight:700,color:t.text,fontSize:13,marginBottom:6}}>
+                        {model} <span style={{color:t.muted,fontWeight:400}}>({vehs.length})</span>
+                      </div>
+                      {vehs.map(v=>(
+                        <div key={v.id} style={{fontSize:12,color:t.muted,
+                          padding:"4px 0",borderBottom:`1px solid ${t.border}`,
+                          display:"flex",justifyContent:"space-between"}}>
+                          <span>{v.internalNum||"–"} · {v.color}</span>
+                          <span style={{fontSize:10,fontWeight:700,
+                            color:(v.condition||"new")==="new"?"#22C55E":"#8B5CF6"}}>
+                            {(v.condition||"new")==="new"?"🆕":"🔄"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </>
+              ) : (
+                Object.entries(brands).sort((a,b)=>b[1].count-a[1].count).map(([brand,data])=>(
+                  <button key={brand} onClick={()=>setSelectedBrand(brand)} style={{
+                    ...btn(t),width:"100%",justifyContent:"space-between",
+                    padding:"11px 14px",marginBottom:6,textAlign:"left",height:"auto"}}>
+                    <div>
+                      <div style={{fontWeight:700,color:t.text,fontSize:14}}>{brand}</div>
+                      <div style={{fontSize:11,color:t.muted,marginTop:2}}>
+                        🆕 {data.new} nuevos · 🔄 {data.used} usados
+                      </div>
+                    </div>
+                    <span style={{fontSize:20,fontWeight:800,color:"#F59E0B"}}>{data.count}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Bulk transfer */}
+      {bulkAction==="transfer" && selectedVehicles.length>0 && (
+        <TransferModal t={t} vehicle={selectedVehicles[0]} currentUser={currentUser}
+          users={users} local={local}
+          onSave={(transfer) => {
+            const newTransfers = selectedVehicles.map(v => ({
+              ...transfer, id:genId(), vehicleId:v.id,
+            }));
+            setTransfers(prev => [...prev, ...newTransfers]);
+            selectedVehicles.forEach(v =>
+              addHistory(v.id,"transfer_initiated",
+                `Traslado masivo hacia ${transfer.toLocal}`,currentUser.id,currentUser.name)
+            );
+            setBulkAction(null); exitSelection();
+          }}
+          onClose={() => setBulkAction(null)} />
+      )}
+
+      {/* Bulk prep */}
+      {bulkAction==="prep" && selectedVehicles.length>0 && (
+        <BulkPrepModal t={t} vehicles={selectedVehicles} currentUser={currentUser}
+          users={users} local={local} can={can} prepConfig={prepConfig}
+          onSave={(prepData) => {
+            if (can("manage_preparations")) {
+              setPreps(prev => [...prev, ...selectedVehicles.map(v => ({
+                id:genId(), vehicleId:v.id, localId:local,
+                assignedToId:prepData.assignedToId, assignedById:currentUser.id,
+                dueDate:prepData.dueDate, notes:prepData.notes,
+                status:"pending", createdAt:new Date().toLocaleDateString("es-CL")
+              }))]);
+              selectedVehicles.forEach(v =>
+                addHistory(v.id,"prep_assigned",`Preparación asignada (masiva) para ${prepData.dueDate}`,currentUser.id,currentUser.name)
+              );
+            } else {
+              setPrepRequests(prev => [...prev, ...selectedVehicles.map(v => ({
+                id:genId(), vehicleId:v.id, localId:local,
+                requestedById:currentUser.id, requestedBy:currentUser.name,
+                notes:prepData.notes, requestedDate:prepData.dueDate,
+                status:"pending", createdAt:new Date().toLocaleString("es-CL")
+              }))]);
+            }
+            setBulkAction(null); exitSelection();
+          }}
+          onClose={() => setBulkAction(null)} />
+      )}
+
+      {/* Bulk location */}
+      {bulkAction==="location" && selectedVehicles.length>0 && (
+        <QuickLocationModal t={t} vehicle={selectedVehicles[0]} localLocations={localLocations}
+          onSave={(locationId) => {
+            setVehicles(prev => prev.map(v =>
+              selectedIds.has(v.id) ? {...v, locationId} : v
+            ));
+            const loc = localLocations.find(l=>l.id===locationId);
+            selectedVehicles.forEach(v =>
+              addHistory(v.id,"location_changed",
+                `Ubicación masiva → ${loc?loc.name:"Sin ubicar"}`,currentUser.id,currentUser.name)
+            );
+            setBulkAction(null); exitSelection();
+          }}
+          onClose={() => setBulkAction(null)} />
+      )}
+
+      {requestPrepVehicle && (
+        <RequestPrepModal t={t} vehicle={requestPrepVehicle} currentUser={currentUser}
+          prepConfig={prepConfig} prepRequests={prepRequests}
+          onSave={(req) => {
+            setPrepRequests(prev => [...prev, req]);
+            setRequestPrepVehicle(null);
+          }}
+          onClose={() => setRequestPrepVehicle(null)} />
+      )}
       {quickLocVehicle &&
         <QuickLocationModal t={t} vehicle={quickLocVehicle} localLocations={localLocations}
           onSave={(locationId) => {
@@ -1005,6 +2190,8 @@ function VehicleModal({ t, vehicle, onSave, onClose, localLocations=[] }) {
     internalNum: vehicle?.internalNum||"", vin: vehicle?.vin||"", plate: vehicle?.plate||"",
     condition:  vehicle?.condition||"new",
     locationId: vehicle?.locationId||null,
+    status:     vehicle?.status||"available",
+    photos:     vehicle?.photos||[],
   });
   const set = (k,v) => setF(p => ({...p,[k]:v}));
   const valid = f.brand && f.model && f.vin && f.internalNum;
@@ -1032,11 +2219,19 @@ function VehicleModal({ t, vehicle, onSave, onClose, localLocations=[] }) {
               {[["new","🆕 Nuevo"],["used","🔄 Usado"]].map(([v,label])=>(
                 <button key={v} onClick={()=>set("condition",v)} style={{
                   flex:1, padding:"8px 0", border:"none", cursor:"pointer", fontSize:13, fontWeight:600,
-                  background: f.condition===v ? "#F59E0B" : "transparent",
+                  background: f.condition===v ? "#DC2626" : "transparent",
                   color:      f.condition===v ? "#1A1A20" : t.muted,
                 }}>{label}</button>
               ))}
             </div>
+          </div>
+          <div>
+            <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>ESTADO</label>
+            <select style={inp(t)} value={f.status||"available"} onChange={e=>set("status",e.target.value)}>
+              {Object.entries(VEHICLE_STATUS).map(([k,v2])=>(
+                <option key={k} value={k}>{v2.icon} {v2.label}</option>
+              ))}
+            </select>
           </div>
           <div style={{ gridColumn:"1/-1" }}>
             <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>UBICACIÓN</label>
@@ -1255,7 +2450,7 @@ function ImportModal({ t, local, currentUser, onImport, onPending, onClose }) {
                     <tr key={row.id} style={{borderBottom:`1px solid ${t.border}`}}>
                       <td style={{padding:"7px 10px", color:row.brand?t.text:t.danger, fontWeight:600}}>{row.brand||"sin marca"}</td>
                       <td style={{padding:"7px 10px", color:t.text}}>{row.model||"--"}</td>
-                      <td style={{padding:"7px 10px", color:t.accent, fontFamily:"monospace", fontSize:11}}>{row.internalNum||"--"}</td>
+                      <td style={{padding:"7px 10px", color:"#F59E0B", fontFamily:"monospace", fontSize:11}}>{row.internalNum||"--"}</td>
                       <td style={{padding:"7px 10px", color:row.vin?t.text:t.danger, fontFamily:"monospace", fontSize:10}}>{row.vin||"sin VIN"}</td>
                       <td style={{padding:"7px 10px", color:row.plate?t.text:t.muted, fontSize:11, fontStyle:row.plate?"normal":"italic"}}>{row.plate||"sin patente"}</td>
                       <td style={{padding:"7px 10px", fontSize:10}}>
@@ -1263,7 +2458,7 @@ function ImportModal({ t, local, currentUser, onImport, onPending, onClose }) {
                           ? <span style={{background:(LOCAL_META[row.localId]?.color||"#888")+"22", color:LOCAL_META[row.localId]?.color||t.muted, borderRadius:5, padding:"2px 7px", fontWeight:700}}>
                               {LOCAL_META[row.localId]?.icon} {row.localId.split(" ").pop()}
                             </span>
-                          : <span style={{color:"#F59E0B"}}>{row.localId.split(" ").pop()}</span>}
+                          : <span style={{color:"#DC2626"}}>{row.localId.split(" ").pop()}</span>}
                       </td>
                       <td style={{padding:"7px 10px"}}>
                         <span style={{fontSize:10, background:(row.condition||"new")==="new"?"#22C55E22":"#8B5CF622",
@@ -1304,108 +2499,687 @@ function ImportModal({ t, local, currentUser, onImport, onPending, onClose }) {
 /* ══════════════════════════════════════════════════════════════════════════════
    PENDING VIEW
 ══════════════════════════════════════════════════════════════════════════════ */
-function PendingView({ t, pending, setPending, currentUser, setVehicles }) {
-  const [confirmBatch, setConfirmBatch] = useState(null);
-  const [confirmItem,  setConfirmItem]  = useState(null);
-  const myBatches = pending.filter(b => b.userId===currentUser.id);
+/* ── Transfer Modal ──────────────────────────────────────────────────────── */
+function TransferModal({ t, vehicle, currentUser, users, local, onSave, onClose }) {
+  const OTHER_LOCALS = ["Mall Plaza Sur","Mall Plaza Los Dominicos","DyP La Reina","Central"]
+    .filter(l => l !== local);
+  const [toLocal, setToLocal] = useState(OTHER_LOCALS[0]);
+  const [assignedToId, setAssignedToId] = useState("");
+  const [date, setDate] = useState(todayStr());
+  const [note, setNote] = useState("");
 
-  const completeItem = (batchId, item) => {
-    setVehicles(prev => [...prev, { id:genId(), ...item,
-      localId: item.localId || pending.find(b=>b.id===batchId)?.localId || "Central" }]);
-    setPending(prev =>
-      prev.map(b => b.id===batchId ? {...b, items:b.items.filter(i=>i.id!==item.id)} : b)
-          .filter(b => b.items.length>0)
-    );
+  const handleSave = () => {
+    const assignedUser = users.find(u => u.id === assignedToId);
+    onSave({
+      id: genId(),
+      vehicleId: vehicle.id,
+      fromLocal: local,
+      toLocal,
+      initiatedById: currentUser.id,
+      initiatedBy: currentUser.name,
+      assignedToId,
+      assignedTo: assignedUser?.name || "Sin asignar",
+      estimatedDate: date,
+      note,
+      status: "pending",
+      createdAt: new Date().toLocaleString("es-CL"),
+    });
   };
-  const deleteItem = (batchId, itemId) => {
-    setPending(prev =>
-      prev.map(b => b.id===batchId ? {...b, items:b.items.filter(i=>i.id!==itemId)} : b)
-          .filter(b => b.items.length>0)
-    );
-    setConfirmItem(null);
-  };
-  const deleteBatch = (batchId) => {
-    setPending(prev => prev.filter(b => b.id!==batchId));
-    setConfirmBatch(null);
-  };
-
-  if (myBatches.length===0) return (
-    <div style={{ textAlign:"center", padding:"80px 20px" }}>
-      <div style={{ fontSize:52, marginBottom:14 }}>✅</div>
-      <h3 style={{ margin:0, color:t.text, fontSize:20 }}>Sin pendientes</h3>
-      <p style={{ color:t.muted, marginTop:6 }}>No tienes importaciones pendientes</p>
-    </div>
-  );
 
   return (
-    <div>
-      <div style={{ marginBottom:22 }}>
-        <h2 style={{ margin:0, color:t.text, fontSize:20, fontWeight:800 }}>Mis Pendientes</h2>
-        <p style={{ color:t.muted, margin:"4px 0 0", fontSize:13 }}>
-          🔒 Esta bandeja es privada — solo tú ves tus importaciones incompletas
-        </p>
-      </div>
-      {myBatches.map(batch => (
-        <div key={batch.id} style={{ background:t.card, border:`1px solid ${t.border}`,
-          borderRadius:12, marginBottom:18, overflow:"hidden" }}>
-          <div style={{ padding:"12px 16px", background:t.card2, borderBottom:`1px solid ${t.border}`,
-            display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-            <div>
-              <span style={{ fontWeight:700, color:t.text, fontSize:14 }}>Importación del {batch.date}</span>
-              <span style={{ color:t.muted, fontSize:13, marginLeft:12 }}>📍 {batch.localId}</span>
-              <span style={{ color:t.muted, fontSize:13, marginLeft:8 }}>· {batch.items.length} vehículo{batch.items.length!==1?"s":""}</span>
-            </div>
-            <button onClick={() => setConfirmBatch(batch.id)} style={{ ...btn(t), color:t.danger, fontSize:12 }}>
-              🗑️ Eliminar todo
-            </button>
+    <div style={modalOverlay}>
+      <div style={{...modalBox(t), maxWidth:460}}>
+        <h3 style={{margin:"0 0 4px", color:t.text, fontSize:16}}>🔄 Iniciar Traslado</h3>
+        <div style={{background:t.card2, border:`1px solid ${t.border}`, borderRadius:10,
+          padding:"10px 14px", marginBottom:16, fontSize:13}}>
+          <strong style={{color:t.text}}>{vehicle.brand} {vehicle.model}</strong>
+          <span style={{color:t.muted, marginLeft:8}}>{vehicle.internalNum} · {vehicle.plate||"sin patente"}</span>
+        </div>
+        <div style={{display:"grid", gap:12, marginBottom:16}}>
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+              LOCAL DESTINO *
+            </label>
+            <select style={inp(t)} value={toLocal} onChange={e=>setToLocal(e.target.value)}>
+              {OTHER_LOCALS.map(l=><option key={l} value={l}>{LOCAL_META[l]?.icon} {l}</option>)}
+            </select>
           </div>
-          <div style={{ overflowX:"auto" }}>
-            <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
-              <thead><tr style={{ background:t.card2 }}>
-                {["Marca","Modelo","VIN","Patente","Acciones"].map(h => (
-                  <th key={h} style={{ padding:"9px 14px", textAlign:"left", color:t.muted,
-                    fontWeight:700, fontSize:11, borderBottom:`1px solid ${t.border}`,
-                    textTransform:"uppercase" }}>{h}</th>
-                ))}
-              </tr></thead>
-              <tbody>
-                {batch.items.map(item => (
-                  <tr key={item.id} style={{ borderBottom:`1px solid ${t.border}` }}>
-                    <td style={{ padding:"10px 14px", color:t.text, fontWeight:700 }}>{item.brand}</td>
-                    <td style={{ padding:"10px 14px", color:t.text }}>{item.model}</td>
-                    <td style={{ padding:"10px 14px", color:t.text, fontFamily:"monospace", fontSize:12 }}>{item.vin}</td>
-                    <td style={{ padding:"10px 14px", color:item.plate?t.text:t.muted, fontStyle:item.plate?"normal":"italic", fontSize:12 }}>
-                      {item.plate||"Sin patente"}
-                    </td>
-                    <td style={{ padding:"10px 14px" }}>
-                      <div style={{ display:"flex", gap:6 }}>
-                        <button onClick={() => completeItem(batch.id, item)}
-                          style={{ ...btn(t,"success"), padding:"5px 12px", fontSize:12 }}>✅ Completado</button>
-                        <button onClick={() => setConfirmItem({batchId:batch.id, itemId:item.id})}
-                          style={{ ...btn(t), color:t.danger, padding:"5px 12px", fontSize:12 }}>🗑️ Eliminar</button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+              RESPONSABLE DEL TRASLADO
+            </label>
+            <select style={inp(t)} value={assignedToId} onChange={e=>setAssignedToId(e.target.value)}>
+              <option value="">— Sin asignar —</option>
+              {users.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+              FECHA ESTIMADA
+            </label>
+            <input type="date" style={inp(t)} value={date} onChange={e=>setDate(e.target.value)}/>
+          </div>
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+              NOTA (opcional)
+            </label>
+            <textarea style={{...inp(t), height:70, resize:"vertical"}} value={note}
+              onChange={e=>setNote(e.target.value)}
+              placeholder="Motivo del traslado, instrucciones especiales..."/>
           </div>
         </div>
-      ))}
-      {confirmBatch &&
-        <ConfirmModal t={t} message="¿Eliminar toda esta importación pendiente?"
-          onConfirm={() => deleteBatch(confirmBatch)} onCancel={() => setConfirmBatch(null)} />}
-      {confirmItem &&
-        <ConfirmModal t={t} message="¿Eliminar este vehículo de los pendientes?"
-          onConfirm={() => deleteItem(confirmItem.batchId, confirmItem.itemId)}
-          onCancel={() => setConfirmItem(null)} />}
+        <div style={{display:"flex", gap:8, justifyContent:"flex-end"}}>
+          <button onClick={onClose} style={btn(t)}>Cancelar</button>
+          <button onClick={handleSave} style={btn(t,"primary")}>🔄 Iniciar Traslado</button>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════════════════════════════
-   CALENDAR VIEW — Local + Personal
-══════════════════════════════════════════════════════════════════════════════ */
+/* ── Reservation Modal ───────────────────────────────────────────────────── */
+function ReservationModal({ t, vehicle, currentUser, local, onSave, onClose }) {
+  const [days, setDays] = useState(3);
+  const [reason, setReason] = useState("");
+
+  return (
+    <div style={modalOverlay}>
+      <div style={{...modalBox(t), maxWidth:420}}>
+        <h3 style={{margin:"0 0 4px", color:t.text, fontSize:16}}>📌 Solicitar Reserva</h3>
+        <div style={{background:t.card2, border:`1px solid ${t.border}`, borderRadius:10,
+          padding:"10px 14px", marginBottom:16, fontSize:13}}>
+          <strong style={{color:t.text}}>{vehicle.brand} {vehicle.model}</strong>
+          <span style={{color:t.muted, marginLeft:8}}>{vehicle.localId}</span>
+        </div>
+        <p style={{fontSize:12, color:t.muted, marginBottom:12}}>
+          La reserva bloquea el vehículo temporalmente. El encargado del local origen debe aprobarla.
+        </p>
+        <div style={{display:"grid", gap:12, marginBottom:16}}>
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+              DURACIÓN (días)
+            </label>
+            <input type="number" min="1" max="30" style={inp(t)} value={days}
+              onChange={e=>setDays(parseInt(e.target.value)||1)}/>
+          </div>
+          <div>
+            <label style={{display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4}}>
+              MOTIVO
+            </label>
+            <textarea style={{...inp(t), height:70, resize:"vertical"}} value={reason}
+              onChange={e=>setReason(e.target.value)}
+              placeholder="¿Para qué se necesita? ¿Tiene cliente interesado?..."/>
+          </div>
+        </div>
+        <div style={{display:"flex", gap:8, justifyContent:"flex-end"}}>
+          <button onClick={onClose} style={btn(t)}>Cancelar</button>
+          <button onClick={() => onSave({
+            id:genId(), vehicleId:vehicle.id, vehicleName:`${vehicle.brand} ${vehicle.model}`,
+            fromLocal:vehicle.localId, requestedByLocal:local,
+            requestedById:currentUser.id, requestedBy:currentUser.name,
+            days, reason, status:"pending",
+            createdAt:new Date().toLocaleString("es-CL"),
+          })} style={btn(t,"primary")}>📌 Solicitar Reserva</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Stock Spectator View ─────────────────────────────────────────────────── */
+function StockSpectatorView({ t, vehicles, local, currentUser, users, locations,
+  transfers, setTransfers, reservations, setReservations, addNotification, addHistory }) {
+
+  const [filterLocal, setFilterLocal] = useState(
+    ["Mall Plaza Sur","Mall Plaza Los Dominicos","DyP La Reina","Central"].find(l=>l!==local) || "Mall Plaza Sur"
+  );
+  const [search,      setSearch]     = useState("");
+  const [condFilter,  setCondFilter] = useState("all"); // all | new | used
+  const [transferVeh, setTransferVeh]= useState(null);
+  const [reserveVeh,  setReserveVeh] = useState(null);
+
+  const OTHER_LOCALS = ["Mall Plaza Sur","Mall Plaza Los Dominicos","DyP La Reina","Central"]
+    .filter(l => l !== local);
+
+  const shown = vehicles.filter(v => {
+    if (v.localId !== filterLocal) return false;
+    if (condFilter==="new" && (v.condition||"new")!=="new") return false;
+    if (condFilter==="used" && v.condition!=="used") return false;
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return [v.brand,v.model,v.color,v.internalNum,v.vin,v.plate]
+      .some(f => f && String(f).toLowerCase().includes(q));
+  });
+
+  return (
+    <div>
+      <div style={{marginBottom:16}}>
+        <h2 style={{margin:"0 0 4px", color:t.text, fontSize:20, fontWeight:800}}>
+          🌐 Stock Global
+        </h2>
+        <p style={{margin:0, color:t.muted, fontSize:13}}>
+          Vista de solo lectura. Puedes solicitar traslados y reservas.
+        </p>
+      </div>
+
+      {/* Local tabs */}
+      <div style={{display:"flex", gap:6, flexWrap:"wrap", marginBottom:14}}>
+        {OTHER_LOCALS.map(l=>(
+          <button key={l} onClick={()=>setFilterLocal(l)} style={{
+            ...btn(t, filterLocal===l?"primary":"default"), fontSize:12,
+            background:filterLocal===l?LOCAL_META[l].color:t.card2,
+            color:filterLocal===l?"#fff":t.text, borderColor:"transparent",
+          }}>
+            {LOCAL_META[l].icon} {l.split(" ").slice(-2).join(" ")} ({vehicles.filter(v=>v.localId===l).length})
+          </button>
+        ))}
+      </div>
+
+      {/* Search + filter */}
+      <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap",alignItems:"center"}}>
+        <input style={{...inp(t),flex:1,minWidth:200,maxWidth:320}} value={search}
+          onChange={e=>setSearch(e.target.value)} placeholder="Buscar marca, modelo, VIN..."/>
+        <select style={{...inp(t),width:"auto"}} value={condFilter}
+          onChange={e=>setCondFilter(e.target.value)}>
+          <option value="all">Todos ({vehicles.filter(v=>v.localId===filterLocal).length})</option>
+          <option value="new">🆕 Nuevos ({vehicles.filter(v=>v.localId===filterLocal&&(v.condition||"new")==="new").length})</option>
+          <option value="used">🔄 Usados ({vehicles.filter(v=>v.localId===filterLocal&&v.condition==="used").length})</option>
+        </select>
+      </div>
+
+      {/* Table */}
+      <div style={{border:`1px solid ${t.border}`, borderRadius:12, overflow:"hidden", overflowX:"auto"}}>
+        <table style={{width:"100%", borderCollapse:"collapse", fontSize:13}}>
+          <thead><tr style={{background:t.card2}}>
+            {["Marca","Modelo","Color","N° Interno","VIN","Patente","Cond.","Estado","Acciones"].map(h=>(
+              <th key={h} style={{padding:"9px 12px", textAlign:"left", color:t.muted,
+                fontWeight:700, fontSize:10, borderBottom:`1px solid ${t.border}`, whiteSpace:"nowrap"}}>{h}</th>
+            ))}
+          </tr></thead>
+          <tbody>
+            {shown.length===0 ? (
+              <tr><td colSpan={9} style={{padding:"40px 20px", textAlign:"center", color:t.muted}}>
+                Sin vehículos en este local
+              </td></tr>
+            ) : shown.map(v => {
+              const loc = locations.find(l=>l.id===v.locationId);
+              const hasTransfer = transfers.find(t2=>t2.vehicleId===v.id&&t2.status==="pending");
+              const hasReserve  = reservations.find(r=>r.vehicleId===v.id&&r.status==="approved");
+              return (
+                <tr key={v.id} style={{borderBottom:`1px solid ${t.border}`,
+                  opacity:hasTransfer||hasReserve?0.7:1}}>
+                  <td style={{padding:"9px 12px", fontWeight:600, color:t.text}}>{v.brand}</td>
+                  <td style={{padding:"9px 12px", color:t.text}}>{v.model}</td>
+                  <td style={{padding:"9px 12px", color:t.muted}}>{v.color}</td>
+                  <td style={{padding:"9px 12px", color:"#F59E0B", fontFamily:"monospace", fontSize:11}}>{v.internalNum||"—"}</td>
+                  <td style={{padding:"9px 12px", fontFamily:"monospace", fontSize:10, color:t.muted}}>{v.vin||"—"}</td>
+                  <td style={{padding:"9px 12px", fontSize:11, color:v.plate?t.text:t.muted, fontStyle:v.plate?"normal":"italic"}}>{v.plate||"sin patente"}</td>
+                  <td style={{padding:"9px 12px"}}>
+                    <span style={{fontSize:10, fontWeight:700, padding:"2px 7px", borderRadius:5,
+                      background:(v.condition||"new")==="new"?"#22C55E22":"#8B5CF622",
+                      color:(v.condition||"new")==="new"?"#22C55E":"#8B5CF6"}}>
+                      {(v.condition||"new")==="new"?"🆕 Nuevo":"🔄 Usado"}
+                    </span>
+                  </td>
+                  <td style={{padding:"9px 12px", fontSize:11}}>
+                    {hasTransfer && <span style={{color:"#DC2626",fontWeight:700}}>🚛 En tránsito</span>}
+                    {hasReserve  && <span style={{color:"#8B5CF6",fontWeight:700}}>📌 Reservado</span>}
+                    {!hasTransfer&&!hasReserve && <span style={{color:"#22C55E"}}>✅ Disponible</span>}
+                  </td>
+                  <td style={{padding:"9px 12px"}}>
+                    {!hasTransfer && !hasReserve && (
+                      <div style={{display:"flex", gap:6}}>
+                        <button onClick={()=>setTransferVeh(v)}
+                          style={{...btn(t), padding:"4px 10px", fontSize:11,
+                            color:"#3B82F6", borderColor:"#3B82F644"}}>
+                          🔄 Trasladar
+                        </button>
+                        <button onClick={()=>setReserveVeh(v)}
+                          style={{...btn(t), padding:"4px 10px", fontSize:11,
+                            color:"#8B5CF6", borderColor:"#8B5CF644"}}>
+                          📌 Reservar
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {transferVeh && (
+        <TransferModal t={t} vehicle={transferVeh} currentUser={currentUser}
+          users={users} local={local}
+          onSave={(transfer) => {
+            setTransfers(prev=>[...prev,transfer]);
+            addHistory(transferVeh.id,"transfer_initiated",
+              `Traslado solicitado hacia ${transfer.toLocal}`,currentUser.id,currentUser.name);
+            setTransferVeh(null);
+          }}
+          onClose={()=>setTransferVeh(null)} />
+      )}
+      {reserveVeh && (
+        <ReservationModal t={t} vehicle={reserveVeh} currentUser={currentUser} local={local}
+          onSave={(res) => {
+            setReservations(prev=>[...prev,res]);
+            addHistory(reserveVeh.id,"reservation_requested",
+              `Reserva solicitada por ${currentUser.name} desde ${local}`,currentUser.id,currentUser.name);
+            setReserveVeh(null);
+          }}
+          onClose={()=>setReserveVeh(null)} />
+      )}
+    </div>
+  );
+}
+
+
+function PendingBlock({ t, icon, title, count, color, children, right }) {
+  return (
+    <div style={{background:t.card,border:`1px solid ${t.border}`,borderRadius:14,overflow:"hidden",marginBottom:14}}>
+      <div style={{padding:"11px 16px",background:t.card2,display:"flex",alignItems:"center",
+        gap:8,borderBottom:`1px solid ${t.border}`}}>
+        <span style={{fontSize:18}}>{icon}</span>
+        <span style={{fontWeight:700,color:t.text,fontSize:14,flex:1}}>{title}</span>
+        {count!==undefined && count>0 && (
+          <span style={{fontSize:11,fontWeight:800,padding:"2px 9px",borderRadius:20,
+            background:(color||t.accent)+"22",color:color||t.accent}}>{count}</span>
+        )}
+        {right}
+      </div>
+      <div style={{padding:"12px 16px"}}>{children}</div>
+    </div>
+  );
+}
+
+
+function PendingView({ t, pending, setPending, currentUser, users, roles, vehicles,
+  preps, events, local, transfers, setTransfers, reservations, setReservations,
+  notifications, setNotifications, addNotification, prepRequests, setPrepRequests,
+  stockMinimums, setStockMinimums, can, addHistory, setPreps, setEvents }) {
+
+  const [newTask, setNewTask]   = useState("");
+  const [editId,  setEditId]    = useState(null);
+  const [editTxt, setEditTxt]   = useState("");
+  const [viewUser,setViewUser]  = useState(currentUser.id); // for team view
+  const [showStockCfg, setShowStockCfg] = useState(false);
+
+  const isManager = can("manage_transfers") || can("manage_preparations");
+  const isAdmin2  = roles.find(r=>r.id===currentUser.roleId)?.permissions?.includes("all");
+
+  // Who we're viewing (self or another user for managers)
+  const viewingUser = users.find(u=>u.id===viewUser) || currentUser;
+  const isSelf = viewUser === currentUser.id;
+
+  // Data filtered for viewed user
+  const myTasks    = (pending||[]).filter(p => p.userId===viewUser);
+  const myPreps    = (preps||[]).filter(p => p.assignedToId===viewUser && p.status!=="completed" && p.status!=="cancelled");
+  const incomingTransfers  = (transfers||[]).filter(t2 => t2.toLocal===local && t2.status==="pending");
+  const myTransferRequests = (transfers||[]).filter(t2 => t2.initiatedById===viewUser);
+  const incomingReserves   = (reservations||[]).filter(r => r.fromLocal===local && r.status==="pending");
+  const myReserveRequests  = (reservations||[]).filter(r => r.requestedById===viewUser);
+  const myPrepRequests     = (prepRequests||[]).filter(r => r.requestedById===viewUser);
+  const myNotifs           = (notifications||[]).filter(n => n.userId===currentUser.id && !n.read);
+  const today7             = new Date(); today7.setDate(today7.getDate()+7);
+  const upcomingEvts       = (events||[]).filter(e => {
+    if (!e.date||e.status==="done") return false;
+    const d=new Date(e.date), now=new Date(); now.setHours(0,0,0,0);
+    return d>=now && d<=today7 && (e.localId===local||e.userId===viewUser);
+  });
+
+  // Stock alert
+  const minStock  = stockMinimums[local] || 0;
+  const currStock = (vehicles||[]).filter(v=>v.localId===local).length;
+  const stockAlert = minStock > 0 && currStock < minStock;
+
+  const addTask = () => {
+    if (!newTask.trim()) return;
+    setPending(prev=>[...prev,{id:genId(),text:newTask.trim(),done:false,
+      userId:currentUser.id,createdAt:new Date().toLocaleDateString("es-CL")}]);
+    setNewTask("");
+  };
+
+  const empty = msg => <p style={{margin:0,color:t.muted,fontSize:13,fontStyle:'italic'}}>{msg}</p>;
+
+  return (
+    <div style={{padding:"24px 28px",maxWidth:780,margin:"0 auto"}}>
+
+      {/* Header + team selector */}
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:20,flexWrap:"wrap",gap:10}}>
+        <div>
+          <h2 style={{margin:"0 0 4px",color:t.text,fontSize:20,fontWeight:800}}>⏳ Mis Pendientes</h2>
+          <p style={{margin:0,color:t.muted,fontSize:13}}>
+            {isSelf ? "Tu panel personal" : `Viendo a: ${viewingUser.name}`}
+          </p>
+        </div>
+        {isManager && (
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <span style={{fontSize:12,color:t.muted}}>👥 Ver empleado:</span>
+            <select style={{...inp(t),fontSize:12,padding:"6px 10px"}}
+              value={viewUser} onChange={e=>setViewUser(e.target.value)}>
+              {(isAdmin2
+                ? users
+                : users.filter(u=>u.localId===local||!u.localId)
+              ).map(u=>(
+                <option key={u.id} value={u.id}>
+                  {u.name}{u.id===currentUser.id?" (yo)":""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Notifications */}
+      {isSelf && myNotifs.length>0 && (
+        <div style={{background:"#DC262615",border:"1px solid #DC262644",borderRadius:14,
+          padding:"12px 16px",marginBottom:14}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+            <span style={{fontWeight:700,color:"#DC2626",fontSize:14}}>🔔 Notificaciones ({myNotifs.length})</span>
+            <button onClick={()=>setNotifications(prev=>prev.map(n=>n.userId===currentUser.id?{...n,read:true}:n))}
+              style={{...btn(t),padding:"3px 10px",fontSize:11}}>Marcar todas leídas</button>
+          </div>
+          {myNotifs.map(n=>(
+            <div key={n.id} style={{display:"flex",gap:8,alignItems:"flex-start",marginBottom:6,fontSize:13}}>
+              <span>🔔</span>
+              <div style={{flex:1}}>
+                <div style={{color:t.text}}>{n.message}</div>
+                <div style={{fontSize:11,color:t.muted}}>{n.createdAt}</div>
+              </div>
+              <button onClick={()=>setNotifications(prev=>prev.map(x=>x.id===n.id?{...x,read:true}:x))}
+                style={{...btn(t),padding:"2px 7px",fontSize:10}}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Stock alert */}
+      {isSelf && stockAlert && isManager && (
+        <div style={{background:"#EF444415",border:"1px solid #EF444444",borderRadius:14,
+          padding:"12px 16px",marginBottom:14}}>
+          <span style={{fontWeight:700,color:"#EF4444",fontSize:14}}>
+            ⚠️ Stock bajo en {local}: {currStock} vehículos (mínimo configurado: {minStock})
+          </span>
+        </div>
+      )}
+
+      {/* Incoming transfers (managers) */}
+      {isSelf && isManager && incomingTransfers.length>0 && (
+        <PendingBlock t={t} icon="🚛" title="Traslados por confirmar" count={incomingTransfers.length} color="#3B82F6">
+          {incomingTransfers.map(tr=>{
+            const v=vehicles.find(x=>x.id===tr.vehicleId);
+            return (
+              <div key={tr.id} style={{background:t.card2,borderRadius:10,padding:"12px 14px",
+                marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"flex-start",
+                flexWrap:"wrap",gap:8}}>
+                <div>
+                  <div style={{fontWeight:700,color:t.text,fontSize:14}}>
+                    {v?`${v.brand} ${v.model} (${v.internalNum})`:"Vehículo desconocido"}
+                  </div>
+                  <div style={{fontSize:12,color:t.muted}}>
+                    Desde <strong style={{color:t.text}}>{tr.fromLocal}</strong>
+                    {" · "}Responsable: {tr.assignedTo||"sin asignar"}
+                    {" · "}Fecha estimada: {tr.estimatedDate}
+                  </div>
+                  {tr.note && <div style={{fontSize:12,color:t.muted,marginTop:4}}>💬 {tr.note}</div>}
+                </div>
+                <div style={{display:"flex",gap:6}}>
+                  <button style={{...btn(t),padding:"5px 12px",fontSize:12,color:"#EF4444"}}
+                    onClick={()=>{
+                      if (!window.confirm(`¿Rechazar el traslado de ${v?v.brand+" "+v.model:"este vehículo"} desde ${tr.fromLocal}? Esta acción no se puede deshacer.`)) return;
+                      setTransfers(prev=>prev.map(x=>x.id===tr.id?{...x,status:"rejected"}:x));
+                      if(v) addHistory(v.id,"transfer_rejected",`Traslado rechazado desde ${tr.fromLocal}`,currentUser.id,currentUser.name);
+                    }}>Rechazar</button>
+                  <button style={{...btn(t,"primary"),padding:"5px 12px",fontSize:12}}
+                    onClick={()=>{
+                      setTransfers(prev=>prev.map(x=>x.id===tr.id?{...x,status:"confirmed",confirmedAt:new Date().toLocaleString("es-CL"),confirmedBy:currentUser.name}:x));
+                      if(v) {
+                        // Move vehicle to this local
+                        // setVehicles would need to be passed... let's just mark transfer confirmed for now
+                        addHistory(v.id,"transfer_confirmed",`Traslado confirmado. Vehículo llegó a ${local}`,currentUser.id,currentUser.name);
+                        addNotification(tr.initiatedById,"transfer_confirmed",
+                          `Tu traslado de ${v.brand} ${v.model} fue confirmado por ${local}`,v.id);
+                      }
+                    }}>✅ Confirmar recepción</button>
+                </div>
+              </div>
+            );
+          })}
+        </PendingBlock>
+      )}
+
+      {/* Incoming reservations (managers) */}
+      {isSelf && isManager && incomingReserves.length>0 && (
+        <PendingBlock t={t} icon="📌" title="Reservas por aprobar" count={incomingReserves.length} color="#8B5CF6">
+          {incomingReserves.map(res=>{
+            const v=vehicles.find(x=>x.id===res.vehicleId);
+            return (
+              <div key={res.id} style={{background:t.card2,borderRadius:10,padding:"12px 14px",
+                marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"flex-start",
+                flexWrap:"wrap",gap:8}}>
+                <div>
+                  <div style={{fontWeight:700,color:t.text,fontSize:14}}>
+                    {v?`${v.brand} ${v.model}`:"Vehículo"} — solicitado por {res.requestedBy}
+                  </div>
+                  <div style={{fontSize:12,color:t.muted}}>
+                    {res.days} días · desde {res.requestedByLocal}
+                  </div>
+                  {res.reason && <div style={{fontSize:12,color:t.muted,marginTop:4}}>💬 {res.reason}</div>}
+                </div>
+                <div style={{display:"flex",gap:6}}>
+                  <button style={{...btn(t),padding:"5px 12px",fontSize:12,color:"#EF4444"}}
+                    onClick={()=>{
+                      if (!window.confirm("¿Rechazar esta solicitud de reserva? El solicitante será notificado.")) return;
+                      setReservations(prev=>prev.map(x=>x.id===res.id?{...x,status:"rejected"}:x));
+                    }}>Rechazar</button>
+                  <button style={{...btn(t,"primary"),padding:"5px 12px",fontSize:12}}
+                    onClick={()=>{
+                      setReservations(prev=>prev.map(x=>x.id===res.id?{...x,status:"approved"}:x));
+                      addNotification(res.requestedById,"reservation_approved",
+                        `Tu reserva de ${v?v.brand+" "+v.model:"vehículo"} fue aprobada`,res.vehicleId);
+                    }}>✅ Aprobar</button>
+                </div>
+              </div>
+            );
+          })}
+        </PendingBlock>
+      )}
+
+      {/* Prep requests (managers) */}
+      {isSelf && isManager && (prepRequests||[]).filter(r=>r.status==="pending"&&r.localId===local).length>0 && (
+        <PendingBlock t={t} icon="🔧" title="Solicitudes de preparación" count={(prepRequests||[]).filter(r=>r.status==="pending"&&r.localId===local).length} color="#DC2626">
+          {(prepRequests||[]).filter(r=>r.status==="pending"&&r.localId===local).map(req=>{
+            const v=vehicles.find(x=>x.id===req.vehicleId);
+            return (
+              <div key={req.id} style={{background:t.card2,borderRadius:10,padding:"10px 14px",
+                marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
+                <div>
+                  <div style={{fontWeight:700,color:t.text,fontSize:13}}>
+                    {v?`${v.brand} ${v.model} (${v.internalNum})`:"?"} — por {req.requestedBy}
+                  </div>
+                  <div style={{fontSize:12,color:t.muted}}>Fecha deseada: {req.requestedDate}</div>
+                  {req.notes&&<div style={{fontSize:12,color:t.muted}}>💬 {req.notes}</div>}
+                </div>
+                <div style={{display:"flex",gap:6}}>
+                  <button style={{...btn(t),padding:"4px 10px",fontSize:11,color:"#EF4444"}}
+                    onClick={()=>{
+                      if(!window.confirm("¿Rechazar esta solicitud de preparación?")) return;
+                      setPrepRequests(prev=>prev.map(r=>r.id===req.id?{...r,status:"rejected"}:r));
+                    }}>Rechazar</button>
+                  <button style={{...btn(t,"primary"),padding:"4px 10px",fontSize:11}}
+                    onClick={()=>{
+                      setPreps(prev=>[...prev,{id:genId(),vehicleId:req.vehicleId,localId:req.localId,
+                        assignedToId:null,assignedById:currentUser.id,dueDate:req.requestedDate,
+                        notes:req.notes||"Aprobado",status:"pending",
+                        createdAt:new Date().toLocaleDateString("es-CL")}]);
+                      setPrepRequests(prev=>prev.map(r=>r.id===req.id?{...r,status:"approved"}:r));
+                    }}>✅ Aprobar</button>
+                </div>
+              </div>
+            );
+          })}
+        </PendingBlock>
+      )}
+
+      {/* My tasks */}
+      <PendingBlock t={t} icon="📝" title={isSelf?"Mis Tareas":viewingUser.name+" — Tareas"}
+        count={myTasks.filter(p=>!p.done).length} color={t.accent}>
+        {isSelf && (
+          <div style={{display:"flex",gap:8,marginBottom:12}}>
+            <input style={{...inp(t),flex:1}} value={newTask}
+              onChange={e=>setNewTask(e.target.value)}
+              onKeyDown={e=>e.key==="Enter"&&addTask()}
+              placeholder="Nueva tarea..."/>
+            <button onClick={addTask} style={{...btn(t,"primary"),padding:"8px 16px"}}>＋</button>
+          </div>
+        )}
+        {myTasks.length===0 ? empty("Sin tareas.") : (
+          <div style={{display:"flex",flexDirection:"column",gap:7}}>
+            {myTasks.map(p=>(
+              <div key={p.id} style={{display:"flex",alignItems:"center",gap:8,
+                padding:"8px 10px",background:t.card2,borderRadius:8,opacity:p.done?0.55:1}}>
+                {isSelf && <input type="checkbox" checked={p.done}
+                  onChange={()=>setPending(prev=>prev.map(x=>x.id===p.id?{...x,done:!x.done}:x))}/>}
+                {editId===p.id ? (
+                  <>
+                    <input style={{...inp(t),flex:1,padding:"3px 8px"}} value={editTxt}
+                      onChange={e=>setEditTxt(e.target.value)} autoFocus
+                      onKeyDown={e=>e.key==="Enter"&&(setPending(prev=>prev.map(x=>x.id===p.id?{...x,text:editTxt}:x)),setEditId(null))}/>
+                    <button onClick={()=>{setPending(prev=>prev.map(x=>x.id===p.id?{...x,text:editTxt}:x));setEditId(null);}}
+                      style={{...btn(t,"primary"),padding:"3px 8px",fontSize:11}}>✓</button>
+                  </>
+                ) : (
+                  <>
+                    <span style={{flex:1,color:t.text,fontSize:13,
+                      textDecoration:p.done?"line-through":"none"}}>{p.text}</span>
+                    <span style={{fontSize:11,color:t.muted}}>{p.createdAt}</span>
+                    {isSelf && <>
+                      <button onClick={()=>{setEditId(p.id);setEditTxt(p.text);}}
+                        style={{...btn(t),padding:"2px 7px",fontSize:10}}>✏️</button>
+                      <button onClick={()=>setPending(prev=>prev.filter(x=>x.id!==p.id))}
+                        style={{...btn(t),padding:"2px 7px",fontSize:10,color:t.danger}}>🗑️</button>
+                    </>}
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </PendingBlock>
+
+      {/* My preps */}
+      {myPreps.length>0 && (
+        <PendingBlock t={t} icon="🔧" title="Preparaciones asignadas" count={myPreps.length} color="#22C55E">
+          {myPreps.map(p=>{
+            const v=vehicles.find(x=>x.id===p.vehicleId);
+            const today=new Date();today.setHours(0,0,0,0);
+            const due=p.dueDate?new Date(p.dueDate):null;
+            const diff=due?Math.floor((due-today)/86400000):null;
+            const urg=diff===null?"sin fecha":diff<0?"🔴 vencida hace "+(-diff)+"d":diff===0?"🟠 hoy":"🟡 "+diff+"d";
+            return (
+              <div key={p.id} style={{padding:"9px 12px",background:t.card2,borderRadius:8,
+                marginBottom:7,fontSize:13}}>
+                <div style={{fontWeight:600,color:t.text}}>
+                  {v?`${v.brand} ${v.model} (${v.internalNum})`:"Vehículo eliminado"}
+                </div>
+                <div style={{color:t.muted,fontSize:12,marginTop:2}}>{urg} · {p.notes||"Sin notas"}</div>
+              </div>
+            );
+          })}
+        </PendingBlock>
+      )}
+
+      {/* My transfer/reserve requests */}
+      {(myTransferRequests.length>0||myReserveRequests.length>0||myPrepRequests.length>0) && (
+        <PendingBlock t={t} icon="📋" title="Mis solicitudes" count={myTransferRequests.filter(t2=>t2.status==="pending").length+myReserveRequests.filter(r=>r.status==="pending").length} color="#6B7280">
+          {[...myTransferRequests,...myReserveRequests,...myPrepRequests].map(req=>{
+            const isTransfer = !!req.toLocal;
+            const isPrep = !!req.requestedDate && !req.toLocal && !req.fromLocal;
+            const sc=req.status==="pending"?"#DC2626":req.status==="approved"||req.status==="confirmed"?"#22C55E":"#EF4444";
+            const sl=req.status==="pending"?"⏳ Pendiente":req.status==="approved"||req.status==="confirmed"?"✅ Aprobado":"❌ Rechazado";
+            const v=vehicles.find(x=>x.id===req.vehicleId);
+            return (
+              <div key={req.id} style={{padding:"8px 12px",background:t.card2,borderRadius:8,
+                marginBottom:7,display:"flex",justifyContent:"space-between",alignItems:"center",
+                flexWrap:"wrap",gap:8}}>
+                <div style={{fontSize:13}}>
+                  <span style={{marginRight:8}}>{isTransfer?"🔄":isPrep?"🔧":"📌"}</span>
+                  {isTransfer&&`Traslado de ${v?v.brand+" "+v.model:"vehículo"} → ${req.toLocal}`}
+                  {!isTransfer&&!isPrep&&`Reserva de ${v?v.brand+" "+v.model:"vehículo"} en ${req.fromLocal}`}
+                  {isPrep&&`Prep. de ${v?v.brand+" "+v.model:"vehículo"} para ${req.requestedDate}`}
+                </div>
+                <span style={{fontSize:11,fontWeight:700,padding:"2px 9px",borderRadius:20,
+                  background:sc+"22",color:sc}}>{sl}</span>
+              </div>
+            );
+          })}
+        </PendingBlock>
+      )}
+
+      {/* Upcoming events */}
+      {upcomingEvts.length>0 && (
+        <PendingBlock t={t} icon="📅" title="Próximos eventos (7 días)" count={upcomingEvts.length} color="#3B82F6">
+          {upcomingEvts.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>(
+            <div key={e.id} style={{padding:"7px 12px",background:t.card2,borderRadius:8,
+              marginBottom:6,display:"flex",gap:12,fontSize:13}}>
+              <span style={{color:t.muted,fontSize:12,whiteSpace:"nowrap"}}>{e.date} {e.time}</span>
+              <span style={{color:t.text,flex:1}}>{e.title}</span>
+            </div>
+          ))}
+        </PendingBlock>
+      )}
+
+      {/* Stock minimum config (managers only) */}
+      {isSelf && isManager && (
+        <PendingBlock t={t} icon="📦" title="Stock mínimo por local"
+          right={<button onClick={()=>setShowStockCfg(p=>!p)} style={{...btn(t),padding:"3px 10px",fontSize:11}}>
+            {showStockCfg?"Cerrar":"Configurar"}</button>}>
+          {showStockCfg ? (
+            <div style={{display:"grid",gap:8}}>
+              {(isAdmin2?["Mall Plaza Sur","Mall Plaza Los Dominicos","DyP La Reina","Central"]:[local]).map(l=>{
+                const curr=vehicles.filter(v=>v.localId===l).length;
+                const min=stockMinimums[l]||0;
+                return (
+                  <div key={l} style={{display:"flex",alignItems:"center",gap:10,
+                    padding:"8px 12px",background:t.card2,borderRadius:8}}>
+                    <span style={{flex:1,fontSize:13,color:t.text}}>{LOCAL_META[l]?.icon} {l.split(" ").slice(-2).join(" ")}</span>
+                    <span style={{fontSize:12,color:curr<min&&min>0?"#EF4444":t.muted}}>
+                      {curr} vehículos
+                    </span>
+                    <div style={{display:"flex",alignItems:"center",gap:6}}>
+                      <span style={{fontSize:11,color:t.muted}}>Mínimo:</span>
+                      <input type="number" min="0" max="50" style={{...inp(t),width:60,padding:"4px 8px",fontSize:12}}
+                        value={min} onChange={e=>setStockMinimums(prev=>({...prev,[l]:parseInt(e.target.value)||0}))}/>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+              {(isAdmin2?["Mall Plaza Sur","Mall Plaza Los Dominicos","DyP La Reina","Central"]:[local]).map(l=>{
+                const curr=vehicles.filter(v=>v.localId===l).length;
+                const min=stockMinimums[l]||0;
+                const alert=min>0&&curr<min;
+                return (
+                  <div key={l} style={{background:t.card2,borderRadius:8,padding:"8px 14px",
+                    border:`1px solid ${alert?"#EF4444":"transparent"}`}}>
+                    <div style={{fontSize:11,color:t.muted}}>{LOCAL_META[l]?.icon} {l.split(" ").pop()}</div>
+                    <div style={{fontSize:20,fontWeight:800,color:alert?"#EF4444":t.text}}>{curr}</div>
+                    {min>0&&<div style={{fontSize:10,color:alert?"#EF4444":t.muted}}>mín: {min}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </PendingBlock>
+      )}
+    </div>
+  );
+}
+
+
 function CalendarView({ t, events, setEvents, local, currentUser, can }) {
   const canLocal    = can("view_calendar");
   const [calTab,    setCalTab]    = useState(canLocal ? "local" : "personal");
@@ -1423,7 +3197,7 @@ function CalendarView({ t, events, setEvents, local, currentUser, can }) {
   const canEdit = calTab === "local" ? can("edit_calendar") : true;
 
   // ── Tab accent colors
-  const ACCENT_LOCAL    = "#F59E0B";
+  const ACCENT_LOCAL    = "#DC2626";
   const ACCENT_PERSONAL = "#8B5CF6";
   const tabAccent = calTab === "local" ? ACCENT_LOCAL : ACCENT_PERSONAL;
 
@@ -1678,7 +3452,7 @@ function CalendarView({ t, events, setEvents, local, currentUser, can }) {
   );
 }
 
-function EventModal({ t, onSave, onClose, isPersonal=false, tabAccent="#F59E0B" }) {
+function EventModal({ t, onSave, onClose, isPersonal=false, tabAccent="#DC2626" }) {
   const [f, setF] = useState({ title:"", date:todayStr(), time:"10:00", type:"Revisión" });
   const set = (k,v) => setF(p=>({...p,[k]:v}));
   const valid = f.title && f.date;
@@ -1744,468 +3518,202 @@ const SUGGESTIONS = [
   "¿Qué local tiene más stock?",
 ];
 
-function ChatPanel({ t, open, onClose, vehicles, setVehicles, events, setEvents,
-  pending, preps, setPreps, history, addHistory,
-  locations, users, local, currentUser, roles }) {
-
-  const greeting = "¡Hola, " + currentUser.name.split(" ")[0] + "! 👋 Soy **AutoStock IA**. Tengo acceso al inventario, historial y preparaciones. Pregúntame lo que quieras. ¿En qué te ayudo?";
-
-  const [msgs,         setMsgs]        = useState([{ role:"assistant", content:greeting }]);
-  const [input,        setInput]       = useState("");
-  const [loading,      setLoading]     = useState(false);
-  const [shownVehicle, setShownVehicle]= useState(null);
-  const bottomRef = useRef();
-  const inputRef  = useRef();
-
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior:"smooth" }); }, [msgs]);
-  useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 80); }, [open]);
-
-  const buildContext = () => {
-    try {
-      const role = roles.find(r => r.id === currentUser.roleId);
-      const vehLines = (vehicles||[]).map(v => {
-        const loc = (locations||[]).find(l => l.id === v.locationId);
-        return "[" + v.id + "] " + (v.localId||"") + " | " + (v.brand||"") + " " + (v.model||"") +
-          " | " + ((v.condition||"new")==="new"?"Nuevo":"Usado") +
-          " | Int:" + (v.internalNum||"-") + " | VIN:" + (v.vin||"-") +
-          " | Pat:" + (v.plate||"sin patente") + " | Ubic:" + (loc ? loc.name : "sin ubicar");
-      }).join("\n");
-
-      const histMap = {};
-      (history||[]).forEach(h => { if (!histMap[h.vehicleId]) histMap[h.vehicleId]=[]; histMap[h.vehicleId].push(h); });
-      const histLines = Object.entries(histMap).map(([vid, entries]) => {
-        const v = (vehicles||[]).find(x => x.id === vid);
-        const lbl = v ? v.brand + " " + v.model + " (" + (v.internalNum||vid) + ")" : vid;
-        return lbl + ":\n" + entries.slice(-4).map(e =>
-          "  [" + e.timestamp + "] " + e.action + ": " + e.details + " — " + e.userName
-        ).join("\n");
-      }).join("\n");
-
-      const prepLines = (preps||[]).filter(p => p.status !== "completed").map(p => {
-        const v = (vehicles||[]).find(x => x.id === p.vehicleId);
-        const u = (users||[]).find(x => x.id === p.assignedToId);
-        const today = new Date(); today.setHours(0,0,0,0);
-        const due = p.dueDate ? new Date(p.dueDate) : null;
-        const diff = due ? Math.floor((due-today)/86400000) : null;
-        const urg = diff===null?"sin fecha":diff<0?"VENCIDA hace "+(-diff)+"d":diff===0?"vence HOY":"vence en "+diff+"d";
-        return (v ? v.brand+" "+v.model+" ("+v.internalNum+")" : "?") + " | " + p.status + " | " + urg + " | asig:" + (u?u.name:"nadie");
-      }).join("\n");
-
-      const evtLines = (events||[]).filter(e => e.status==="pending").slice(0,10)
-        .map(e => "["+e.localId+"] "+e.date+" "+e.time+": "+e.title).join("\n");
-
-      return "Eres AutoStock IA, asistente de inventario vehicular de una automotora chilena con 4 sucursales.\n" +
-        "USUARIO: " + currentUser.name + " | Rol: " + (role?.name||"-") + " | Local activo: " + local + "\n\n" +
-        "=== INVENTARIO (" + (vehicles||[]).length + " vehículos) ===\n" +
-        "Formato: [id] Local | Marca Modelo | Condición | Int | VIN | Patente | Ubicación\n" +
-        (vehLines || "Sin vehículos") + "\n\n" +
-        "=== HISTORIAL ===\n" + (histLines || "Sin historial") + "\n\n" +
-        "=== PREPARACIONES ACTIVAS ===\n" + (prepLines || "Sin preparaciones") + "\n\n" +
-        "=== EVENTOS PENDIENTES ===\n" + (evtLines || "Sin eventos") + "\n\n" +
-        "INSTRUCCIONES:\n" +
-        "- Responde SIEMPRE en español, sé directo y preciso\n" +
-        "- Cuando el usuario pida VER o MOSTRAR algo, incluye [SHOW_HISTORY:id] o [SHOW_CARD:id] en tu respuesta\n" +
-        "- Nunca inventes datos, solo usa lo que está en el inventario\n" +
-        "- Usa **negrita** para destacar y • para listas";
-    } catch(e) {
-      return "Eres AutoStock IA. Responde siempre en español sobre el inventario vehicular.";
-    }
-  };
-
-  /* ── Smart local query engine with context + actions ── */
-  const [lastVehicle, setLastVehicle] = useState(null);
-
-  /* ── Local query engine — context-aware + action support ── */
-  const nk = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-
-  const parseDate = (text) => {
-    const n=nk(text), today=new Date(); today.setHours(0,0,0,0);
-    const fmt=d=>d.toISOString().slice(0,10);
-    if (n.includes("manana")||n.includes("ma\xf1ana")){const d=new Date(today);d.setDate(d.getDate()+1);return fmt(d);}
-    if (n.includes("pasado")){const d=new Date(today);d.setDate(d.getDate()+2);return fmt(d);}
-    if (n.includes("hoy")) return fmt(today);
-    const days={lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6,domingo:0};
-    for (const [day,num] of Object.entries(days)) {
-      if (n.includes(day)){const d=new Date(today),diff=(num-d.getDay()+7)%7||7;d.setDate(d.getDate()+diff);return fmt(d);}
-    }
-    const m2=n.match(/(\d+)\s*dias?/);
-    if (m2){const d=new Date(today);d.setDate(d.getDate()+parseInt(m2[1]));return fmt(d);}
-    const d=new Date(today);d.setDate(d.getDate()+1);return fmt(d);
-  };
-
-  const findUser_ = (text) => {
-    const n=nk(text);
-    return (users||[]).find(u=>n.includes(nk(u.username))||n.includes(nk(u.name))||nk(u.name).split(" ").some(w=>w.length>2&&n.includes(w)));
-  };
-
-  const getCtxVeh = () => {
-    for (const m of [...msgs].reverse()) {
-      if (m.role==="action"&&m.vehicle) return m.vehicle;
-      if (typeof m.content==="string") {
-        const mn=nk(m.content);
-        for (const v of (vehicles||[])) {
-          const terms=[v.brand,v.model,v.internalNum,v.vin,v.plate].filter(Boolean);
-          if (terms.some(t=>nk(t).length>1&&mn.includes(nk(t)))) return v;
-        }
-      }
-    }
-    return null;
-  };
-
-  const processQuery = (q) => {
-    const n=nk(q), veh=vehicles||[], allPreps=preps||[];
-    const mentionedLocal=LOCALS.find(L=>{const ln=nk(L);return n.includes(ln)||ln.split(" ").filter(w=>w.length>=4).some(w=>n.includes(w));});
-    const scopeLocal=mentionedLocal||(n.match(/todos|total|todas|general|global/)?null:local);
-
-    const filterVehs=(base=veh)=>{
-      let r=[...base];
-      if (scopeLocal) r=r.filter(v=>v.localId===scopeLocal);
-      if (n.includes("nuevo")) r=r.filter(v=>(v.condition||"new")==="new");
-      if (n.includes("usado")) r=r.filter(v=>v.condition==="used");
-      const brands=[...new Set(veh.map(v=>v.brand).filter(Boolean))];
-      for (const b of brands){if (n.includes(nk(b))){r=r.filter(v=>nk(v.brand)===nk(b));break;}}
-      const models=[...new Set(veh.map(v=>v.model).filter(Boolean))];
-      for (const m of models){if (nk(m).length>2&&n.includes(nk(m))){r=r.filter(v=>nk(v.model)===nk(m));break;}}
-      return r;
-    };
-    const findVeh=()=>{
-      for (const v of veh){const terms=[v.brand,v.model,v.internalNum,v.vin,v.plate].filter(Boolean);if (terms.some(t=>nk(t).length>1&&n.includes(nk(t)))) return v;}
-      return null;
-    };
-
-    // Short queries use conversation context
-    if (q.trim().split(" ").length<=5) {
-      const ctxVeh=findVeh()||getCtxVeh();
-      if (ctxVeh) {
-        if (n.match(/usado|es.*usado/)) return {text:(ctxVeh.condition==="used"?"\u2705 S\xed":"\u274c No")+", el **"+ctxVeh.brand+" "+ctxVeh.model+"** es **"+(ctxVeh.condition==="used"?"Usado":"Nuevo")+"**.",action:null};
-        if (n.match(/nuevo|0.*km/)) return {text:((ctxVeh.condition||"new")==="new"?"\u2705 S\xed, es **Nuevo**.":"\u274c No, es **Usado**."),action:null};
-        if (n.match(/patente|placa/)) return {text:ctxVeh.plate?"Patente: **"+ctxVeh.plate+"**":"Sin patente asignada.",action:null};
-        if (n.match(/historial/)) return {text:"Historial de **"+ctxVeh.brand+" "+ctxVeh.model+"**:",action:{type:"history",vehicle:ctxVeh}};
-        if (n.match(/ficha|detalle/)) return {text:"Ficha:",action:{type:"card",vehicle:ctxVeh}};
-        if (n.match(/donde|ubic/)) return {text:"Est\xe1 en **"+ctxVeh.localId+"**.",action:null};
-      }
-    }
-
-    // Create preparation (ACTION — modifies state)
-    if (n.match(/prepar|pon.*prep|asigna.*prep|crea.*prep/)) {
-      const candidates=filterVehs();
-      const targetVeh=findVeh()||(candidates.length===1?candidates[0]:null);
-      if (!targetVeh) {
-        if (candidates.length>1) return {text:"Encontr\xe9 **"+candidates.length+" veh\xedculos**, \xbfcu\xe1l?\n"+candidates.map(v=>"\u2022 "+v.brand+" "+v.model+" ("+v.internalNum+")").join("\n"),action:null};
-        return {text:"No encontr\xe9 el veh\xedculo. Menciona marca, modelo o N\xb0 Interno.",action:null};
-      }
-      const assignedUser=findUser_(q)||null;
-      const dueDate=parseDate(q);
-      const prep={id:genId(),vehicleId:targetVeh.id,localId:targetVeh.localId,
-        assignedToId:assignedUser?.id||null,assignedById:currentUser.id,
-        dueDate,notes:"Creado desde AutoStock IA",status:"pending",
-        createdAt:new Date().toLocaleDateString("es-CL")};
-      return {
-        text:"\u2705 **Preparaci\xf3n creada:**\n\u2022 Veh\xedculo: **"+targetVeh.brand+" "+targetVeh.model+"** ("+targetVeh.internalNum+")\n\u2022 Fecha l\xedmite: **"+dueDate+"**\n\u2022 Asignado a: **"+(assignedUser?assignedUser.name:"Sin asignar")+"**\n\u2022 Local: "+targetVeh.localId+"\n\nEvento agregado al calendario.",
-        action:null,
-        stateChanges:{type:"create_prep",prep,
-          event:{id:genId(),title:"\uD83D\uDD27 "+targetVeh.brand+" "+targetVeh.model,date:dueDate,time:"09:00",type:"Preparaci\xf3n",localId:targetVeh.localId,userId:currentUser.id,status:"pending",isPersonal:false,prepId:prep.id},
-          histEntry:{vehicleId:targetVeh.id,action:"prep_assigned",details:"Preparaci\xf3n asignada"+(assignedUser?" a "+assignedUser.name:"")+" para "+dueDate,userId:currentUser.id,userName:currentUser.name}}
-      };
-    }
-
-    // History / card
-    if (n.match(/historial|que paso|pas\xf3|movimientos/)) {
-      const v=findVeh()||getCtxVeh();
-      if (!v) return {text:"\xbfDe qu\xe9 veh\xedculo? Menciona la marca o N\xb0 Interno.",action:null};
-      return {text:"Historial de **"+v.brand+" "+v.model+"**:",action:{type:"history",vehicle:v}};
-    }
-    if (n.match(/ficha|detalle|mostrar/)&&!n.match(/cuant/)) {
-      const v=findVeh()||getCtxVeh();
-      if (v) return {text:"Ficha de **"+v.brand+" "+v.model+"**:",action:{type:"card",vehicle:v}};
-    }
-
-    // Condition
-    if (n.match(/es.*nuevo|es.*usado|condicion/)) {
-      const v=findVeh()||getCtxVeh();
-      if (v) return {text:"El **"+v.brand+" "+v.model+"** es **"+(((v.condition||"new")==="new")?"Nuevo":"Usado")+"**.",action:null};
-    }
-
-    // Preparations list
-    if (n.match(/preparac/)) {
-      const today=new Date();today.setHours(0,0,0,0);
-      let ps=[...allPreps].filter(p=>p.status!=="completed"&&p.status!=="cancelled");
-      if (n.includes("vencid")) ps=ps.filter(p=>{const d=p.dueDate?new Date(p.dueDate):null;return d&&d<today;});
-      if (scopeLocal) ps=ps.filter(p=>{const v=veh.find(x=>x.id===p.vehicleId);return v?.localId===scopeLocal;});
-      if (!ps.length) return {text:"No hay preparaciones activas"+(scopeLocal?" en "+scopeLocal:"")+".",action:null};
-      const lines=ps.map(p=>{
-        const v=veh.find(x=>x.id===p.vehicleId),u=(users||[]).find(x=>x.id===p.assignedToId);
-        const d=p.dueDate?new Date(p.dueDate):null,t2=new Date();t2.setHours(0,0,0,0);
-        const diff=d?Math.floor((d-t2)/86400000):null;
-        const urg=diff===null?"sin fecha":diff<0?"\uD83D\uDD34 vencida hace "+(-diff)+"d":diff===0?"\uD83D\uDFE0 hoy":"\uD83D\uDFE1 "+diff+"d";
-        return "\u2022 "+(v?v.brand+" "+v.model+" ("+v.internalNum+")":"?")+" | "+urg+(u?" \u2192 "+u.name:"");
-      }).join("\n");
-      return {text:"**"+ps.length+" preparaci\xf3n"+(ps.length!==1?"es":"")+" activa"+(ps.length!==1?"s":"")+":**\n"+lines,action:null};
-    }
-
-    // VINs
-    if (n.match(/vin|duplic/)) {
-      const vins=veh.map(v=>v.vin).filter(Boolean),dups=[...new Set(vins.filter((v,i)=>vins.indexOf(v)!==i))];
-      if (!dups.length) return {text:"\u2705 No hay VINs duplicados.",action:null};
-      return {text:"\u26a0\ufe0f "+dups.length+" VIN(s) duplicado(s):\n"+dups.map(vin=>"\u2022 **"+vin+"** \u2192 "+veh.filter(v=>v.vin===vin).map(v=>v.brand+" "+v.model+" en "+v.localId).join(", ")).join("\n"),action:null};
-    }
-
-    // Count / summary
-    if (n.match(/cuant[oa]s?|total|hay |resumen|estadistic|por local/)) {
-      if (n.match(/resumen|estadistic|por local/)) {
-        const lines=LOCALS.map(L=>{const lv=veh.filter(v=>v.localId===L);const nw=lv.filter(v=>(v.condition||"new")==="new").length;const us=lv.filter(v=>v.condition==="used").length;return (LOCAL_META[L]?.icon||"\uD83D\uDCCD")+" **"+L+"**: "+lv.length+" ("+nw+" nuevos \u00b7 "+us+" usados)";}).join("\n");
-        return {text:"**Inventario \u2014 "+veh.length+" veh\xedculos:**\n"+lines,action:null};
-      }
-      const filtered=filterVehs();
-      if (!filtered.length) return {text:"No encontr\xe9 veh\xedculos con esos criterios"+(scopeLocal?" en "+scopeLocal:"")+".",action:null};
-      const byBrand={};filtered.forEach(v=>{byBrand[v.brand||"?"]=(byBrand[v.brand||"?"]||0)+1;});
-      const brandLines=Object.entries(byBrand).sort((a,b)=>b[1]-a[1]).map(([b,c])=>"\u2022 **"+b+"**: "+c).join("\n");
-      const cond=n.includes("nuevo")?" nuevos":n.includes("usado")?" usados":"";
-      return {text:"**"+filtered.length+" veh\xedculo"+(filtered.length!==1?"s":"")+cond+(scopeLocal?" en **"+scopeLocal+"**":" en total")+"**\n"+brandLines,action:null};
-    }
-
-    // Fallback
-    const found=filterVehs();
-    if (found.length>0&&found.length<=8) return {text:"**"+found.length+" veh\xedculo"+(found.length!==1?"s":"")+":**\n"+found.map(v=>"\u2022 **"+v.brand+" "+v.model+"** | "+((v.condition||"new")==="new"?"\uD83C\uDD95":"\uD83D\uDD04")+" | "+v.internalNum+" | "+(v.plate||"sin patente")+" | "+v.localId).join("\n"),action:null};
-    if (found.length>8) return {text:"Encontr\xe9 **"+found.length+" veh\xedculos**. \xbfFiltro por marca, condici\xf3n o local?",action:null};
-
-    return {text:"No entend\xed la consulta \uD83D\uDE15 Ejemplos:\n\u2022 _\xbfCu\xe1ntos Mazda nuevos en Los Dominicos?_\n\u2022 _Pon a preparar el Mazda para ma\xf1ana, asigna a Jperez_\n\u2022 _Historial del Toyota Corolla_\n\u2022 _Resumen del inventario_\n\u2022 _\xbfHay VINs duplicados?_",action:null};
-  };
-
-  const send = async () => {
-    if (!input.trim()||loading) return;
-    const userText=input.trim();
-    setMsgs(prev=>[...prev,{role:"user",content:userText},{role:"assistant",content:"__loading__"}]);
-    setInput("");setLoading(true);
-    await new Promise(r=>setTimeout(r,280));
-    try {
-      const {text,action,stateChanges}=processQuery(userText);
-      if (stateChanges?.type==="create_prep"){
-        setPreps(prev=>[...prev,stateChanges.prep]);
-        setEvents(prev=>[...prev,stateChanges.event]);
-        addHistory(stateChanges.histEntry.vehicleId,stateChanges.histEntry.action,stateChanges.histEntry.details,stateChanges.histEntry.userId,stateChanges.histEntry.userName);
-      }
-      const actionMsgs=[];
-      if (action?.type==="history"&&action.vehicle){setShownVehicle(action.vehicle);actionMsgs.push({role:"action",actionType:"history",vehicle:action.vehicle});}
-      if (action?.type==="card"&&action.vehicle) actionMsgs.push({role:"action",actionType:"card",vehicle:action.vehicle});
-      setMsgs(prev=>{const base=prev.slice(0,-1);return [...base,...actionMsgs,{role:"assistant",content:text}];});
-    } catch(err) {
-      setMsgs(prev=>{const u=[...prev];u[u.length-1]={role:"assistant",content:"\u274c "+err.message};return u;});
-    } finally {setLoading(false);}
-  };  const render = (text) => {
-    if (text === "__loading__") return (
-      <span style={{ display:"inline-flex", gap:5, alignItems:"center" }}>
-        {[0,0.2,0.4].map((d,i) => (
-          <span key={i} style={{ width:7, height:7, borderRadius:"50%", background:"#F59E0B",
-            animation:"pulse 1s ease-in-out " + d + "s infinite" }} />
-        ))}
-      </span>
-    );
-    return text.split("\n").map((line, i, arr) => {
-      const parts = line.split(/\*\*(.*?)\*\*/g).map((p,j) =>
-        j%2===1 ? <strong key={j}>{p}</strong> : p
-      );
-      return <span key={i}>{parts}{i < arr.length-1 ? <br/> : null}</span>;
-    });
-  };
-
-  const renderActionCard = (msg) => {
-    const v = msg.vehicle;
-    if (!v) return null;
-    const vehHistory = (history||[]).filter(h => h.vehicleId === v.id);
-    const loc = (locations||[]).find(l => l.id === v.locationId);
-
-    if (msg.actionType === "history") return (
-      <div style={{ background:t.card, border:"2px solid #F59E0B44",
-        borderLeft:"3px solid #F59E0B", borderRadius:12, overflow:"hidden", width:"100%" }}>
-        <div style={{ background:"#F59E0B18", padding:"10px 14px",
-          display:"flex", alignItems:"center", gap:8, borderBottom:"1px solid " + t.border }}>
-          <span style={{ fontSize:16 }}>📋</span>
-          <div style={{ flex:1 }}>
-            <div style={{ fontWeight:700, color:t.text, fontSize:13 }}>Historial — {v.brand} {v.model}</div>
-            <div style={{ fontSize:11, color:t.muted }}>{v.internalNum||"–"} · {v.vin}</div>
-          </div>
-          <button onClick={() => setShownVehicle(v)}
-            style={{ ...btn(t,"primary"), padding:"4px 12px", fontSize:12 }}>
-            Ver completo →
-          </button>
-        </div>
-        <div style={{ padding:"10px 14px", maxHeight:160, overflowY:"auto" }}>
-          {vehHistory.length === 0
-            ? <p style={{ margin:0, color:t.muted, fontSize:12, fontStyle:"italic" }}>Sin movimientos registrados aún</p>
-            : vehHistory.slice().reverse().slice(0,5).map((h,i) => {
-                const meta = ACTION_META[h.action] || { icon:"📌", color:t.muted };
-                return (
-                  <div key={i} style={{ display:"flex", gap:8, marginBottom:8,
-                    paddingBottom:8, borderBottom: i<Math.min(vehHistory.length,5)-1 ? "1px solid "+t.border : "none" }}>
-                    <span style={{ fontSize:14, flexShrink:0 }}>{meta.icon}</span>
-                    <div>
-                      <div style={{ fontSize:12, color:t.text }}>{h.details}</div>
-                      <div style={{ fontSize:11, color:t.muted }}>{h.userName} · {h.timestamp}</div>
-                    </div>
-                  </div>
-                );
-              })}
-        </div>
-      </div>
-    );
-
-    if (msg.actionType === "card") return (
-      <div style={{ background:t.card, border:"2px solid #3B82F644",
-        borderLeft:"3px solid #3B82F6", borderRadius:12, padding:"12px 14px", width:"100%" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
-          <span style={{ fontSize:20 }}>🚘</span>
-          <div style={{ flex:1 }}>
-            <div style={{ fontWeight:800, color:t.text, fontSize:14 }}>{v.brand} {v.model}</div>
-            <div style={{ fontSize:11, color:t.muted }}>{v.localId}</div>
-          </div>
-          <span style={{ fontSize:11, fontWeight:700,
-            background:(v.condition||"new")==="new"?"#22C55E22":"#8B5CF622",
-            color:(v.condition||"new")==="new"?"#22C55E":"#8B5CF6",
-            borderRadius:6, padding:"2px 8px" }}>
-            {(v.condition||"new")==="new"?"🆕 Nuevo":"🔄 Usado"}
-          </span>
-        </div>
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, fontSize:12 }}>
-          {[
-            ["🎨 Color", v.color||"–"],
-            ["🔢 N° Interno", v.internalNum||"–"],
-            ["🆔 VIN", v.vin||"–"],
-            ["🚗 Patente", v.plate||"Sin patente"],
-            ["📍 Ubicación", loc ? loc.name : "Sin ubicar"],
-            ["📊 Historial", (history||[]).filter(h=>h.vehicleId===v.id).length + " movimiento(s)"],
-          ].map(([label, val]) => (
-            <div key={label} style={{ background:t.card2, borderRadius:8, padding:"6px 10px" }}>
-              <div style={{ color:t.muted, fontSize:10, marginBottom:2 }}>{label}</div>
-              <div style={{ color:t.text, fontWeight:600 }}>{val}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-    return null;
-  };
-
+function ChatPanel({ t, open, onClose }) {
   if (!open) return null;
-
-  const QUICK = [
-    "¿Cuántos vehículos hay por local?",
-    "¿Cuántos Mazda nuevos en Los Dominicos?",
-    "¿Hay VINs duplicados?",
-    "Abre el historial del Toyota Corolla",
-    "Muéstrame la ficha del Kia Sportage",
-    "¿Cuántos autos nuevos vs usados?",
-  ];
-
   return (
     <div style={{ position:"fixed", right:0, top:0, bottom:0, width:400, zIndex:80,
       display:"flex", flexDirection:"column", background:t.card,
-      borderLeft:"1px solid "+t.border, boxShadow:"-8px 0 40px rgba(0,0,0,0.28)" }}>
-
-      {/* Header */}
-      <div style={{ padding:"14px 18px", borderBottom:"1px solid "+t.border,
-        background:t.card2, flexShrink:0 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-          <div style={{ width:40, height:40, borderRadius:"50%", flexShrink:0,
-            background:"linear-gradient(135deg,#F59E0B,#D97706)",
-            display:"flex", alignItems:"center", justifyContent:"center", fontSize:19 }}>🤖</div>
-          <div style={{ flex:1 }}>
-            <div style={{ fontWeight:800, color:t.text, fontSize:15 }}>AutoStock IA</div>
-            <div style={{ fontSize:11, color:t.muted }}>
-              Motor local · {(vehicles||[]).length} vehículos · sin conexión
-            </div>
-          </div>
-          <button onClick={() => setMsgs([{ role:"assistant", content:greeting }])}
-            style={{ ...btn(t), padding:"5px 10px", fontSize:12 }} title="Limpiar">🗑️</button>
-          <button onClick={onClose}
-            style={{ ...btn(t), padding:"5px 10px", fontSize:12 }}>✕</button>
+      borderLeft:`1px solid ${t.border}`, boxShadow:"-8px 0 40px rgba(0,0,0,0.28)" }}>
+      <div style={{ padding:"14px 18px", borderBottom:`1px solid ${t.border}`,
+        background:t.card2, display:"flex", alignItems:"center", gap:12 }}>
+        <div style={{ width:40, height:40, borderRadius:"50%",
+          background:"linear-gradient(135deg,#DC2626,#B91C1C)",
+          display:"flex", alignItems:"center", justifyContent:"center", fontSize:19 }}>🤖</div>
+        <div style={{ flex:1 }}>
+          <div style={{ fontWeight:800, color:t.text, fontSize:15 }}>AutoStock IA</div>
+          <div style={{ fontSize:11, color:t.muted }}>Próximamente</div>
         </div>
+        <button onClick={onClose} style={{ ...btn(t), padding:"5px 10px", fontSize:12 }}>✕</button>
       </div>
-
-      {/* Messages */}
-      <div style={{ flex:1, overflowY:"auto", padding:"14px 14px 6px",
-        display:"flex", flexDirection:"column", gap:12 }}>
-        {msgs.map((msg, i) => {
-          if (msg.role === "action") return (
-            <div key={i} style={{ display:"flex", gap:8, alignItems:"flex-start" }}>
-              <div style={{ width:28, height:28, borderRadius:"50%", flexShrink:0,
-                background:"linear-gradient(135deg,#F59E0B,#D97706)",
-                display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>🤖</div>
-              <div style={{ flex:1, minWidth:0 }}>{renderActionCard(msg)}</div>
-            </div>
-          );
-          return (
-            <div key={i} style={{ display:"flex", alignItems:"flex-end", gap:8,
-              flexDirection: msg.role==="user" ? "row-reverse" : "row" }}>
-              {msg.role==="assistant" && (
-                <div style={{ width:28, height:28, borderRadius:"50%", flexShrink:0,
-                  background:"linear-gradient(135deg,#F59E0B,#D97706)",
-                  display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>🤖</div>
-              )}
-              <div style={{
-                maxWidth:"80%", padding:"10px 14px", lineHeight:1.6, fontSize:13,
-                borderRadius:16,
-                borderBottomRightRadius: msg.role==="user" ? 4 : 16,
-                borderBottomLeftRadius:  msg.role==="assistant" ? 4 : 16,
-                background: msg.role==="user" ? "#F59E0B" : t.card2,
-                color: msg.role==="user" ? "#1A1A20" : t.text,
-                border: msg.role==="assistant" ? "1px solid "+t.border : "none",
-              }}>
-                {render(msg.content)}
-              </div>
-            </div>
-          );
-        })}
-        <div ref={bottomRef} />
-      </div>
-
-      {/* Quick suggestions */}
-      {msgs.length === 1 && (
-        <div style={{ padding:"6px 14px 8px", display:"flex", flexWrap:"wrap",
-          gap:6, flexShrink:0 }}>
-          {QUICK.map(q => (
-            <button key={q} onClick={() => setInput(q)} style={{
-              ...btn(t), fontSize:11, padding:"4px 10px",
-              borderColor:"#F59E0B33", color:"#F59E0B",
-            }}>{q}</button>
-          ))}
-        </div>
-      )}
-
-      {/* Full history modal */}
-      {shownVehicle && (
-        <VehicleHistoryModal t={t} vehicle={shownVehicle} history={history||[]} users={users||[]}
-          onClose={() => setShownVehicle(null)} />
-      )}
-
-      {/* Input */}
-      <div style={{ padding:"12px 14px", borderTop:"1px solid "+t.border,
-        background:t.card2, flexShrink:0 }}>
-        <div style={{ display:"flex", gap:8 }}>
-          <input ref={inputRef}
-            style={{ ...inp(t), flex:1, background:t.card, borderRadius:12, fontSize:13, padding:"9px 14px" }}
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => { if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); }}}
-            placeholder="Pregunta cualquier cosa sobre el inventario..."
-            disabled={loading}
-          />
-          <button onClick={send} disabled={loading||!input.trim()} style={{
-            ...btn(t,"primary"), padding:"9px 18px", borderRadius:12, fontSize:16,
-            opacity: loading||!input.trim() ? 0.45 : 1,
-          }}>{loading ? "…" : "↑"}</button>
-        </div>
-        <p style={{ margin:"6px 0 0", fontSize:10, color:t.muted, textAlign:"center" }}>
-          Motor de consultas local · {(vehicles||[]).length} vehículos · instantáneo
+      <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center",
+        justifyContent:"center", gap:16, padding:32, textAlign:"center" }}>
+        <div style={{ fontSize:56 }}>🚧</div>
+        <h3 style={{ color:t.text, margin:0, fontSize:20, fontWeight:800 }}>En Desarrollo</h3>
+        <p style={{ color:t.muted, margin:0, lineHeight:1.6, fontSize:14 }}>
+          El asistente de IA estará disponible próximamente con acceso completo
+          al inventario, historial y preparaciones.
         </p>
+        <div style={{ background:t.card2, border:`1px solid ${t.border}`,
+          borderRadius:12, padding:"14px 18px", fontSize:13, color:t.muted, maxWidth:280 }}>
+          💡 Mientras tanto usa el motor de búsqueda del inventario y los filtros disponibles.
+        </div>
       </div>
     </div>
   );
 }
 
 
-function PreparationsView({ t, preps, setPreps, vehicles, events, setEvents, local, currentUser, users, can }) {
-  const [filter, setFilter] = useState("active");
+/* ── Request Preparation Modal (for vendors) ─────────────────────────────── */
+function RequestPrepModal({ t, vehicle, currentUser, prepConfig, prepRequests, onSave, onClose }) {
+  const [notes, setNotes] = useState("");
+  const [requestedDate, setRequestedDate] = useState(todayStr());
+
+  const todayCount = prepRequests.filter(r =>
+    r.status==="pending" && r.localId===vehicle.localId
+  ).length;
+
+  const cuposFull = prepConfig.mode==="cupos" && todayCount >= prepConfig.cuposDiarios;
+
+  const handleSend = () => {
+    onSave({
+      id: genId(),
+      vehicleId: vehicle.id,
+      localId: vehicle.localId,
+      requestedById: currentUser.id,
+      requestedBy: currentUser.name,
+      notes,
+      requestedDate,
+      status: "pending",
+      createdAt: new Date().toLocaleString("es-CL"),
+    });
+  };
+
+  return (
+    <div style={modalOverlay}>
+      <div style={{ ...modalBox(t), maxWidth:440 }}>
+        <h3 style={{ margin:"0 0 4px", color:t.text, fontSize:16 }}>📋 Solicitar Preparación</h3>
+        <p style={{ fontSize:12, color:t.muted, marginBottom:16 }}>
+          {vehicle.brand} {vehicle.model} · {vehicle.internalNum}
+        </p>
+
+        {cuposFull && (
+          <div style={{ background:t.danger+"15", border:`1px solid ${t.danger}44`,
+            borderRadius:10, padding:"10px 14px", marginBottom:14, fontSize:13, color:t.danger }}>
+            ⚠️ Los cupos del día están completos. Tu solicitud quedará en lista de espera
+            y el encargado decidirá cuándo procesarla.
+          </div>
+        )}
+
+        {prepConfig.mode==="solicitud" && (
+          <div style={{ background:"#DC262615", border:`1px solid #DC262644`,
+            borderRadius:10, padding:"10px 14px", marginBottom:14, fontSize:12, color:t.muted }}>
+            📋 Modo Solicitud activo — el encargado revisará y aprobará tu pedido.
+          </div>
+        )}
+
+        <div style={{ marginBottom:12 }}>
+          <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>
+            FECHA DESEADA
+          </label>
+          <input type="date" style={inp(t)} value={requestedDate}
+            onChange={e => setRequestedDate(e.target.value)} />
+        </div>
+        <div style={{ marginBottom:16 }}>
+          <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>
+            NOTAS PARA EL ENCARGADO (opcional)
+          </label>
+          <textarea style={{ ...inp(t), height:80, resize:"vertical" }}
+            value={notes} onChange={e => setNotes(e.target.value)}
+            placeholder="Describe qué necesita el vehículo, urgencia, etc..." />
+        </div>
+        <div style={{ display:"flex", gap:8, justifyContent:"flex-end" }}>
+          <button onClick={onClose} style={btn(t)}>Cancelar</button>
+          <button onClick={handleSend} style={btn(t,"primary")}>
+            Enviar Solicitud
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Prep Config Panel (for encargado) ───────────────────────────────────── */
+function PrepConfigPanel({ t, prepConfig, setPrepConfig, onClose }) {
+  const [cfg, setCfg] = useState({ ...prepConfig });
+  const set = (k,v) => setCfg(p => ({...p, [k]:v}));
+
+  return (
+    <div style={modalOverlay}>
+      <div style={{ ...modalBox(t), maxWidth:460 }}>
+        <h3 style={{ margin:"0 0 4px", color:t.text, fontSize:16 }}>⚙️ Configuración de Preparaciones</h3>
+        <p style={{ fontSize:12, color:t.muted, marginBottom:20 }}>
+          Define cómo se gestionan las solicitudes de preparación en este local.
+        </p>
+
+        {/* Mode selector */}
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:20 }}>
+          {[
+            { id:"solicitud", icon:"📋", label:"Modo Solicitud", desc:"Sin límites. Todas las solicitudes pasan por tu aprobación." },
+            { id:"cupos",     icon:"🎯", label:"Modo Cupos",     desc:"Define un límite diario. Al llenarse, entran en lista de espera." },
+          ].map(m => (
+            <button key={m.id} onClick={() => set("mode",m.id)} style={{
+              ...btn(t, cfg.mode===m.id ? "primary" : "default"),
+              flexDirection:"column", alignItems:"flex-start", padding:"14px",
+              height:"auto", gap:6, textAlign:"left",
+              borderWidth: cfg.mode===m.id ? 2 : 1,
+            }}>
+              <span style={{ fontSize:24 }}>{m.icon}</span>
+              <span style={{ fontWeight:700, fontSize:13 }}>{m.label}</span>
+              <span style={{ fontSize:11, color:cfg.mode===m.id?"rgba(255,255,255,0.8)":t.muted, fontWeight:400, lineHeight:1.4 }}>
+                {m.desc}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* Cupos settings */}
+        {cfg.mode==="cupos" && (
+          <div style={{ background:t.card2, border:`1px solid ${t.border}`,
+            borderRadius:10, padding:"14px 16px", marginBottom:20 }}>
+            <p style={{ margin:"0 0 12px", fontWeight:700, color:t.text, fontSize:13 }}>Límites de cupos</p>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+              <div>
+                <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>
+                  CUPOS POR DÍA
+                </label>
+                <input type="number" min="1" max="20" style={inp(t)}
+                  value={cfg.cuposDiarios} onChange={e => set("cuposDiarios", parseInt(e.target.value)||1)} />
+              </div>
+              <div>
+                <label style={{ display:"block", fontSize:11, fontWeight:700, color:t.muted, marginBottom:4 }}>
+                  CUPOS POR SEMANA
+                </label>
+                <input type="number" min="1" max="100" style={inp(t)}
+                  value={cfg.cuposSemanales} onChange={e => set("cuposSemanales", parseInt(e.target.value)||1)} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display:"flex", gap:8, justifyContent:"flex-end" }}>
+          <button onClick={onClose} style={btn(t)}>Cancelar</button>
+          <button onClick={() => { setPrepConfig(cfg); onClose(); }} style={btn(t,"primary")}>
+            Guardar Configuración
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+const getUrgency = (dueDate) => {
+  if (!dueDate) return { level:"none",     icon:"⚪", label:"Sin fecha",     color:"#6B7280", order:4 };
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due   = new Date(dueDate);
+  const diff  = Math.floor((due - today) / 86400000);
+  if (diff < 0)  return { level:"critical", icon:"🔴", label:"Vencida",       color:"#EF4444", order:0 };
+  if (diff === 0)return { level:"high",     icon:"🟠", label:"Vence hoy",     color:"#F97316", order:1 };
+  if (diff <= 2) return { level:"medium",   icon:"🟡", label:`${diff}d`,      color:"#DC2626", order:2 };
+  return          { level:"low",      icon:"🟢", label:`${diff}d`,      color:"#22C55E", order:3 };
+};
+
+
+function PreparationsView({ t, preps, setPreps, vehicles, events, setEvents, local, currentUser, users, can, prepConfig, setPrepConfig, prepRequests, setPrepRequests, addHistory, addNotification }) {
+  const [filter,      setFilter]      = useState("active");
+  const [prepTab,     setPrepTab]     = useState("active"); // active | requests
+  const [showPrepCfg, setShowPrepCfg] = useState(false);
+  const [assignVehicle, setAssignVehicle] = useState(null);
 
   const localPreps = preps.filter(p => p.localId === local);
   const shown = localPreps
@@ -2225,8 +3733,44 @@ function PreparationsView({ t, preps, setPreps, vehicles, events, setEvents, loc
   const cancelledCount = localPreps.filter(p=>p.status==="cancelled").length;
 
   const completePrep = (id) => {
+    const prep = preps.find(p => p.id === id);
+    const vehicle = prep ? vehicles.find(v => v.id === prep.vehicleId) : null;
+
     setPreps(prev => prev.map(p => p.id===id ? {...p, status:"completed", completedAt:todayStr()} : p));
     setEvents(prev => prev.map(e => e.prepId===id ? {...e, status:"completed"} : e));
+
+    // Log history
+    if (prep && vehicle && addHistory) {
+      addHistory(prep.vehicleId, "prep_completed",
+        `Preparación completada: ${vehicle.brand} ${vehicle.model}`,
+        currentUser.id, currentUser.name);
+    }
+
+    // Notify: the person who requested it (from prepRequests) or who initiated it
+    if (addNotification && prep && vehicle) {
+      const relatedRequest = (prepRequests||[]).find(r =>
+        r.vehicleId === prep.vehicleId && r.status === "approved"
+      );
+      const notifyUserId = relatedRequest?.requestedById || prep.assignedById;
+      if (notifyUserId && notifyUserId !== currentUser.id) {
+        addNotification(
+          notifyUserId,
+          "prep_completed",
+          `✅ Vehículo listo: ${vehicle.brand} ${vehicle.model} (${vehicle.internalNum||vehicle.vin}) — preparación completada por ${currentUser.name}`,
+          vehicle.id
+        );
+      }
+      // Also notify the assigned person if different
+      if (prep.assignedToId && prep.assignedToId !== currentUser.id &&
+          prep.assignedToId !== notifyUserId) {
+        addNotification(
+          prep.assignedToId,
+          "prep_completed",
+          `✅ Preparación marcada como completada: ${vehicle.brand} ${vehicle.model}`,
+          vehicle.id
+        );
+      }
+    }
   };
   const cancelPrep = (id) => {
     setPreps(prev => prev.map(p => p.id===id ? {...p, status:"cancelled", cancelledAt:todayStr()} : p));
@@ -2237,8 +3781,115 @@ function PreparationsView({ t, preps, setPreps, vehicles, events, setEvents, loc
     setEvents(prev => prev.filter(e => e.prepId!==id));
   };
 
+  const localRequests = (prepRequests||[]).filter(r => r.localId===local);
+  const pendingRequests = localRequests.filter(r=>r.status==="pending");
+
   return (
     <div>
+      {showPrepCfg && (
+        <PrepConfigPanel t={t} prepConfig={prepConfig} setPrepConfig={setPrepConfig}
+          onClose={() => setShowPrepCfg(false)} />
+      )}
+
+      {/* ── Tabs ── */}
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
+        marginBottom:16, flexWrap:"wrap", gap:10 }}>
+        <div style={{ display:"flex", gap:6 }}>
+          {[
+            ["active", "🔧 Preparaciones"],
+            ["requests", `📋 Solicitudes ${pendingRequests.length>0?"("+pendingRequests.length+")":""}`],
+          ].map(([id,label]) => (
+            <button key={id} onClick={() => setPrepTab(id)}
+              style={{ ...btn(t, prepTab===id?"primary":"default"), fontSize:13 }}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+          <span style={{ fontSize:11, fontWeight:700, padding:"3px 10px", borderRadius:20,
+            background:prepConfig?.mode==="cupos"?"#3B82F622":"#DC262622",
+            color:prepConfig?.mode==="cupos"?"#3B82F6":"#DC2626" }}>
+            {prepConfig?.mode==="cupos"?`🎯 Cupos (${prepConfig.cuposDiarios}/día)`:"📋 Modo Solicitud"}
+          </span>
+          {can("manage_prep_config") && (
+            <button onClick={() => setShowPrepCfg(true)} style={{ ...btn(t), padding:"6px 10px" }} title="Configurar">⚙️</button>
+          )}
+        </div>
+      </div>
+
+      {/* ── REQUESTS TAB ── */}
+      {prepTab==="requests" && (
+        <div>
+          {localRequests.length===0 ? (
+            <div style={{ textAlign:"center", padding:"48px 20px", color:t.muted }}>
+              <div style={{ fontSize:40, marginBottom:10 }}>📋</div>
+              <p>No hay solicitudes de preparación en este local.</p>
+            </div>
+          ) : (
+            <div style={{ display:"grid", gap:10 }}>
+              {localRequests.sort((a,b)=>a.status==="pending"?-1:1).map(req => {
+                const v=vehicles.find(x=>x.id===req.vehicleId);
+                const sc=req.status==="pending"?"#DC2626":req.status==="approved"?"#22C55E":"#EF4444";
+                const sl=req.status==="pending"?"⏳ Pendiente":req.status==="approved"?"✅ Aprobada":"❌ Rechazada";
+                return (
+                  <div key={req.id} style={{ background:"var(--card,#1e1e2e)", border:`1px solid`,
+                    borderColor:"var(--border,#333)", borderLeft:`3px solid ${sc}`,
+                    borderRadius:12, padding:"14px 16px",
+                    backgroundColor:req.status==="pending"?sc+"08":"transparent" }}>
+                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start",
+                      flexWrap:"wrap", gap:8 }}>
+                      <div style={{ flex:1 }}>
+                        <div style={{ fontWeight:700, color:"var(--text)", fontSize:14 }}>
+                          {v?`${v.brand} ${v.model} (${v.internalNum})`:"Vehículo no encontrado"}
+                        </div>
+                        <div style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>
+                          Solicitado por <strong>{req.requestedBy}</strong> · {req.createdAt}
+                        </div>
+                        {req.requestedDate && (
+                          <div style={{ fontSize:12, color:"var(--muted)" }}>
+                            📅 Fecha deseada: {req.requestedDate}
+                          </div>
+                        )}
+                        {req.notes && (
+                          <div style={{ fontSize:12, marginTop:6, padding:"6px 10px",
+                            background:"var(--card2)", borderRadius:8 }}>
+                            💬 {req.notes}
+                          </div>
+                        )}
+                      </div>
+                      <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:6 }}>
+                        <span style={{ fontSize:11, fontWeight:700, padding:"3px 10px",
+                          borderRadius:20, background:sc+"22", color:sc }}>{sl}</span>
+                        {req.status==="pending" && can("manage_preparations") && (
+                          <div style={{ display:"flex", gap:6 }}>
+                            <button style={{ ...btn(t), padding:"5px 12px", fontSize:12, color:"#EF4444" }}
+                              onClick={() => setPrepRequests(prev=>prev.map(r=>r.id===req.id?{...r,status:"rejected"}:r))}>
+                              Rechazar
+                            </button>
+                            <button style={{ ...btn(t,"primary"), padding:"5px 12px", fontSize:12 }}
+                              onClick={() => {
+                                const np={id:genId(),vehicleId:req.vehicleId,localId:req.localId,
+                                  assignedToId:null,assignedById:currentUser.id,
+                                  dueDate:req.requestedDate,notes:req.notes||"Aprobado desde solicitud",
+                                  status:"pending",createdAt:new Date().toLocaleDateString("es-CL")};
+                                setPreps(prev=>[...prev,np]);
+                                setPrepRequests(prev=>prev.map(r=>r.id===req.id?{...r,status:"approved"}:r));
+                                if(addHistory) addHistory(req.vehicleId,"prep_assigned","Solicitud aprobada",currentUser.id,currentUser.name);
+                              }}>✅ Aprobar</button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {prepTab==="active" && <>
+
       {/* ── Stats bar ── */}
       <div style={{ display:"flex", gap:14, marginBottom:22, flexWrap:"wrap" }}>
         {[
@@ -2264,7 +3915,7 @@ function PreparationsView({ t, preps, setPreps, vehicles, events, setEvents, loc
           <button key={id} onClick={() => setFilter(id)} style={{
             padding:"7px 18px", borderRadius:8, border:"none", cursor:"pointer",
             fontWeight:600, fontSize:13,
-            background: filter===id ? "#F59E0B" : "transparent",
+            background: filter===id ? "#DC2626" : "transparent",
             color:      filter===id ? "#1A1A20"  : t.muted,
           }}>{label}</button>
         ))}
@@ -2347,11 +3998,31 @@ function PreparationsView({ t, preps, setPreps, vehicles, events, setEvents, loc
           </div>
         );
       })}
+      </>}
+
+      {/* ── Assign modal ── */}
+      {assignVehicle && (
+        <AssignPreparationModal t={t} vehicle={vehicles.find(v=>v.id===assignVehicle)||vehicles[0]}
+          currentUser={currentUser} users={users}
+          existingPrep={null}
+          onSave={(prep) => {
+            setPreps(prev => [...prev, prep]);
+            setEvents(prev => [...prev, {
+              id:genId(), title:"🔧 "+prep.vehicleName, date:prep.dueDate, time:"09:00",
+              type:"Preparación", localId:local, userId:currentUser.id,
+              status:"pending", isPersonal:false, prepId:prep.id
+            }]);
+            if(addHistory) addHistory(prep.vehicleId,"prep_assigned","Preparación asignada para "+prep.dueDate,currentUser.id,currentUser.name);
+            setAssignVehicle(null);
+          }}
+          onClose={() => setAssignVehicle(null)}
+          cancelPrep={cancelPrep}
+        />
+      )}
     </div>
   );
 }
 
-/* ── Assign Preparation Modal ── */
 function AssignPreparationModal({ t, vehicle, currentUser, users, existingPrep, onSave, onClose, cancelPrep }) {
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
   const tomorrowStr = tomorrow.toISOString().slice(0,10);
@@ -2492,7 +4163,7 @@ const ACTION_META = {
   created:          { icon:"✨", label:"Ingresado",        color:"#22C55E" },
   edited:           { icon:"✏️",  label:"Editado",          color:"#3B82F6" },
   location_changed: { icon:"📍", label:"Ubicación",        color:"#8B5CF6" },
-  prep_assigned:    { icon:"🔧", label:"Preparación asig.", color:"#F59E0B" },
+  prep_assigned:    { icon:"🔧", label:"Preparación asig.", color:"#DC2626" },
   prep_completed:   { icon:"✅", label:"Preparación OK",   color:"#22C55E" },
   prep_cancelled:   { icon:"⛔", label:"Prep. cancelada",  color:"#EF4444" },
   imported:         { icon:"📥", label:"Importado",        color:"#06B6D4" },
@@ -2582,7 +4253,119 @@ function VehicleHistoryModal({ t, vehicle, history, users, onClose }) {
 /* ══════════════════════════════════════════════════════════════════════════════
    ADMIN VIEW
 ══════════════════════════════════════════════════════════════════════════════ */
-function AdminView({ t, users, setUsers, roles, setRoles, currentUser, locations, setLocations, local }) {
+/* ── Access Log View ─────────────────────────────────────────────────────── */
+function AccessLogView({ t, accessLog, users, local, isAdmin }) {
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const logs = accessLog
+    .filter(l => isAdmin ? true : l.localId===local)
+    .sort((a,b) => b.id.localeCompare(a.id));
+
+  const byDate = {};
+  logs.forEach(l => {
+    if (!byDate[l.date]) byDate[l.date] = [];
+    byDate[l.date].push(l);
+  });
+
+  const actionLabel = a => {
+    if (a==="login")  return { icon:"🟢", label:"Inicio de sesión" };
+    if (a==="logout") return { icon:"🔴", label:"Cierre de sesión" };
+    if (a.startsWith("view:")) return { icon:"👁️", label:"Vista: "+a.split(":")[1] };
+    return { icon:"📌", label:a };
+  };
+
+  const userLogs = selectedUser ? logs.filter(l=>l.userId===selectedUser) : null;
+
+  return (
+    <div>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
+        <h3 style={{ margin:0, color:t.text, fontSize:17, fontWeight:800 }}>📋 Log de Acceso</h3>
+        {selectedUser && (
+          <button onClick={()=>setSelectedUser(null)} style={{...btn(t), padding:"5px 12px", fontSize:12}}>
+            ← Ver todo
+          </button>
+        )}
+      </div>
+
+      {/* User pills */}
+      <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:16 }}>
+        {[...new Set(logs.map(l=>l.userId))].map(uid => {
+          const u = (users||[]).find(x=>x.id===uid);
+          return (
+            <button key={uid} onClick={()=>setSelectedUser(selectedUser===uid?null:uid)}
+              style={{ ...btn(t, selectedUser===uid?"primary":"default"), fontSize:12, padding:"4px 12px" }}>
+              👤 {u?.name||uid}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Timeline */}
+      {selectedUser ? (
+        <div>
+          <h4 style={{ margin:"0 0 12px", color:t.text }}>
+            Historial de {users.find(u=>u.id===selectedUser)?.name}
+          </h4>
+          {userLogs.length===0 ? (
+            <p style={{ color:t.muted }}>Sin actividad registrada.</p>
+          ) : userLogs.map(l => {
+            const al = actionLabel(l.action);
+            return (
+              <div key={l.id} style={{ display:"flex", gap:10, marginBottom:10 }}>
+                <span style={{ fontSize:16, flexShrink:0 }}>{al.icon}</span>
+                <div style={{ flex:1, padding:"8px 12px", background:t.card2,
+                  borderRadius:8, fontSize:13 }}>
+                  <div style={{ color:t.text, fontWeight:600 }}>{al.label}</div>
+                  <div style={{ color:t.muted, fontSize:11 }}>{l.localId} · {l.timestamp}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        Object.entries(byDate).length === 0 ? (
+          <div style={{ textAlign:"center", padding:"40px 20px", color:t.muted }}>
+            <div style={{ fontSize:40, marginBottom:10 }}>📋</div>
+            <p>Sin eventos registrados aún.</p>
+            <p style={{ fontSize:12 }}>Los accesos se registran automáticamente al iniciar sesión.</p>
+          </div>
+        ) : Object.entries(byDate).map(([date, dayLogs]) => (
+          <div key={date} style={{ marginBottom:20 }}>
+            <div style={{ fontSize:12, fontWeight:700, color:t.muted,
+              marginBottom:8, padding:"4px 0", borderBottom:`1px solid ${t.border}` }}>
+              📅 {date} — {dayLogs.length} evento{dayLogs.length!==1?"s":""}
+            </div>
+            {dayLogs.map(l => {
+              const al = actionLabel(l.action);
+              const u  = (users||[]).find(x=>x.id===l.userId);
+              return (
+                <div key={l.id} style={{ display:"flex", gap:10, marginBottom:8 }}>
+                  <span style={{ fontSize:16, flexShrink:0 }}>{al.icon}</span>
+                  <div style={{ flex:1, padding:"8px 12px", background:t.card2,
+                    borderRadius:8, fontSize:13, display:"flex",
+                    justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:6 }}>
+                    <div>
+                      <span style={{ fontWeight:600, color:t.text }}>{u?.name||l.userId}</span>
+                      <span style={{ color:t.muted, marginLeft:8 }}>{al.label}</span>
+                    </div>
+                    <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                      <span style={{ fontSize:11, color:t.muted }}>{l.timestamp.split(",")[1]||l.timestamp}</span>
+                      <button onClick={()=>setSelectedUser(l.userId)}
+                        style={{ ...btn(t), padding:"2px 8px", fontSize:10 }}>Ver historial</button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+
+function AdminView({ t, users, setUsers, roles, setRoles, currentUser, locations, setLocations, local, accessLog }) {
   const [tab, setTab] = useState("users");
   const [locName, setLocName] = useState("");
   const [editingLoc, setEditingLoc] = useState(null);
@@ -2613,11 +4396,11 @@ function AdminView({ t, users, setUsers, roles, setRoles, currentUser, locations
       {/* Tab bar */}
       <div style={{ display:"flex", gap:4, marginBottom:24, background:t.card2,
         borderRadius:10, padding:4, width:"fit-content", border:`1px solid ${t.border}` }}>
-        {[["users","👥 Usuarios"],["roles","🔐 Roles y Permisos"],["locations","📍 Ubicaciones"]].map(([id,label])=>(
+        {[["users","👥 Usuarios"],["roles","🔐 Roles y Permisos"],["locations","📍 Ubicaciones"],["access","📋 Log de Acceso"]].map(([id,label])=>(
           <button key={id} onClick={()=>setTab(id)} style={{
             padding:"8px 22px", borderRadius:8, border:"none", cursor:"pointer",
             fontWeight:700, fontSize:14,
-            background: tab===id ? "#F59E0B" : "transparent",
+            background: tab===id ? "#DC2626" : "transparent",
             color:      tab===id ? "#1A1A20"  : t.muted,
           }}>{label}</button>
         ))}
@@ -2648,12 +4431,12 @@ function AdminView({ t, users, setUsers, roles, setRoles, currentUser, locations
                       onMouseOut={e=>e.currentTarget.style.background=""}>
                       <td style={{ padding:"11px 14px", color:t.text, fontWeight:700 }}>
                         {u.name}
-                        {u.id===currentUser.id && <span style={{ fontSize:11, color:"#F59E0B", marginLeft:6 }}>(tú)</span>}
+                        {u.id===currentUser.id && <span style={{ fontSize:11, color:"#DC2626", marginLeft:6 }}>(tú)</span>}
                       </td>
                       <td style={{ padding:"11px 14px", color:t.text, fontFamily:"monospace" }}>{u.username}</td>
                       <td style={{ padding:"11px 14px", color:t.muted, fontFamily:"monospace", letterSpacing:2 }}>{"•".repeat(Math.min(u.password.length,8))}</td>
                       <td style={{ padding:"11px 14px" }}>
-                        <span style={{ background:"#F59E0B22", color:"#F59E0B", borderRadius:6,
+                        <span style={{ background:"#DC262622", color:"#DC2626", borderRadius:6,
                           padding:"3px 10px", fontSize:12, fontWeight:700 }}>{role?.name||"—"}</span>
                       </td>
                       <td style={{ padding:"11px 14px" }}>
@@ -2744,6 +4527,12 @@ function AdminView({ t, users, setUsers, roles, setRoles, currentUser, locations
         </div>
       )}
 
+      {/* ── ACCESS LOG TAB ── */}
+      {tab==="access" && (
+        <AccessLogView t={t} accessLog={accessLog||[]} users={users} local={local}
+          isAdmin={roles.find(r=>r.id===currentUser.roleId)?.permissions?.includes("all")} />
+      )}
+
       {/* ── ROLES TAB ── */}
       {tab==="roles" && (
         <div>
@@ -2757,7 +4546,7 @@ function AdminView({ t, users, setUsers, roles, setRoles, currentUser, locations
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
                   <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                     <span style={{ fontWeight:800, color:t.text, fontSize:16 }}>{role.name}</span>
-                    {role.id==="r0" && <span style={{ fontSize:11, background:"#F59E0B22", color:"#F59E0B",
+                    {role.id==="r0" && <span style={{ fontSize:11, background:"#DC262622", color:"#DC2626",
                       borderRadius:5, padding:"2px 8px" }}>Rol protegido</span>}
                     <span style={{ fontSize:12, color:t.muted }}>
                       {users.filter(u=>u.roleId===role.id).length} usuario(s)
@@ -2771,7 +4560,7 @@ function AdminView({ t, users, setUsers, roles, setRoles, currentUser, locations
                 </div>
                 <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                   {role.permissions.includes("all") ? (
-                    <span style={{ background:"#F59E0B22", color:"#F59E0B", borderRadius:6,
+                    <span style={{ background:"#DC262622", color:"#DC2626", borderRadius:6,
                       padding:"4px 12px", fontSize:12, fontWeight:700 }}>✅ Acceso completo al sistema</span>
                   ) : role.permissions.length===0 ? (
                     <span style={{ color:t.muted, fontSize:13, fontStyle:"italic" }}>Sin permisos asignados</span>
@@ -2873,11 +4662,11 @@ function RoleModal({ t, role, onSave, onClose }) {
               <label key={p.id} style={{
                 display:"flex", alignItems:"center", gap:10, cursor:"pointer",
                 padding:"10px 14px", borderRadius:8,
-                background: perms.includes(p.id) ? "#F59E0B14" : t.card2,
-                border: `1px solid ${perms.includes(p.id) ? "#F59E0B66" : t.border}`,
+                background: perms.includes(p.id) ? "#DC262614" : t.card2,
+                border: `1px solid ${perms.includes(p.id) ? "#DC262666" : t.border}`,
               }}>
                 <input type="checkbox" checked={perms.includes(p.id)} onChange={() => toggle(p.id)}
-                  style={{ accentColor:"#F59E0B", width:16, height:16 }} />
+                  style={{ accentColor:"#DC2626", width:16, height:16 }} />
                 <span style={{ color:t.text, fontSize:14 }}>{p.label}</span>
               </label>
             ))}
